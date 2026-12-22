@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/mysql"; // Pastikan path ini sesuai dengan koneksi MySQL kamu
+import { query } from "@/lib/mysql";
+import { requireAdmin } from "@/lib/auth";
 
-export const dynamic = "force-dynamic"; // Mencegah cache agresif Next.js
+export const dynamic = "force-dynamic";
 
-// 1. GET: Ambil daftar semua produk
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const produk: any = await query(`
       SELECT p.*, k.nilai_diskon AS promo_nominal 
@@ -18,19 +18,14 @@ export async function GET(request: Request) {
       ORDER BY p.id DESC
     `);
 
-    // Ambil semua detail variasi
-    const variasi: any = await query(`
-      SELECT * FROM variasi_produk
-    `);
+    const variasi: any = await query("SELECT * FROM variasi_produk");
 
-    // Ambil semua detail bundling jika ada produk bundle
     const bundles: any = await query(`
       SELECT db.*, p.nama_produk, p.stok as stok_satuan, p.harga as harga_satuan
       FROM detail_bundling db
       JOIN produk p ON p.id = db.produk_id
     `);
 
-    // Karena MySQL kadang mengembalikan TINYINT (0/1) untuk boolean, kita pastikan formatnya true/false untuk frontend
     const formattedProduk = produk.map((p: any) => {
       const isPromo = !!p.promo_nominal;
       const hargaAsli = p.harga;
@@ -41,7 +36,7 @@ export async function GET(request: Request) {
       const produkVariasi = variasi.filter((v: any) => v.produk_id === p.id);
       const is_bundle = p.is_bundle === 1 || p.is_bundle === true;
       let bundleItems = [];
-      let calculatedStock = p.stok;
+      let calculatedStock = Number(p.stok || 0);
 
       if (is_bundle) {
         bundleItems = bundles
@@ -63,10 +58,25 @@ export async function GET(request: Request) {
         } else {
           calculatedStock = 0;
         }
+      } else if (produkVariasi.length > 0) {
+        calculatedStock = produkVariasi.reduce(
+          (sum: number, v: any) => sum + Number(v.stok || 0),
+          0,
+        );
       }
+
+      const firstGrosir = produkVariasi.find((v: any) => v.harga_grosir > 0);
+      const hargaGrosir = firstGrosir
+        ? firstGrosir.harga_grosir
+        : p.harga_grosir || 0;
+      const minGrosir = firstGrosir
+        ? firstGrosir.min_grosir
+        : p.min_grosir || 0;
 
       return {
         ...p,
+        gambar: p.gambar_url || p.gambar || null,
+        gambar_url: p.gambar_url || p.gambar || null,
         stok: calculatedStock,
         tersedia: p.tersedia === 1 || p.tersedia === true,
         is_bundle,
@@ -74,6 +84,8 @@ export async function GET(request: Request) {
         variasi: produkVariasi,
         harga_asli: hargaAsli,
         harga: hargaDiskon,
+        harga_grosir: hargaGrosir,
+        min_grosir: minGrosir,
         is_promo: isPromo,
       };
     });
@@ -88,9 +100,11 @@ export async function GET(request: Request) {
   }
 }
 
-// 2. POST: Tambah produk baru
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const data = await request.json();
     const {
       nama_produk,
@@ -106,10 +120,15 @@ export async function POST(request: Request) {
       variasi,
     } = data;
 
-    // MySQL menggunakan 1 untuk true, 0 untuk false
     const statusTersedia = tersedia ? 1 : 0;
     const isBundleDb = is_bundle ? 1 : 0;
-    let nilaiStok = parseInt(stok) || 0; // Pastikan stok berformat angka
+    let nilaiStok = parseInt(stok) || 0;
+    if (!is_bundle && Array.isArray(variasi) && variasi.length > 0) {
+      nilaiStok = variasi.reduce(
+        (sum: number, v: any) => sum + (parseInt(v.stok) || 0),
+        0,
+      );
+    }
 
     const result: any = await query(
       `INSERT INTO produk (nama_produk, kategori, harga, satuan, stok, gambar_url, deskripsi, tersedia, is_bundle) 
@@ -153,7 +172,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Ambil kembali data yang baru di-insert untuk dikembalikan ke frontend
     const newProduct: any = await query("SELECT * FROM produk WHERE id = ?", [
       newId,
     ]);
@@ -197,9 +215,11 @@ export async function POST(request: Request) {
   }
 }
 
-// 3. PUT: Update produk (Bisa untuk Edit Detail ATAU Toggle Aktif/Kosong)
 export async function PUT(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const data = await request.json();
     const {
       id,
@@ -223,8 +243,31 @@ export async function PUT(request: Request) {
       );
 
     const statusTersedia = tersedia ? 1 : 0;
+
+    if (data.toggleOnly || nama_produk === undefined) {
+      await query("UPDATE produk SET tersedia = ? WHERE id = ?", [
+        statusTersedia,
+        id,
+      ]);
+      const updatedToggle: any = await query(
+        "SELECT * FROM produk WHERE id = ?",
+        [id],
+      );
+      return NextResponse.json({
+        ...updatedToggle[0],
+        tersedia: updatedToggle[0]?.tersedia === 1,
+        is_bundle: updatedToggle[0]?.is_bundle === 1,
+      });
+    }
+
     const isBundleDb = is_bundle ? 1 : 0;
-    const nilaiStok = parseInt(stok) || 0; // Pastikan stok berformat angka
+    let nilaiStok = parseInt(stok) || 0;
+    if (!is_bundle && Array.isArray(variasi) && variasi.length > 0) {
+      nilaiStok = variasi.reduce(
+        (sum: number, v: any) => sum + (parseInt(v.stok) || 0),
+        0,
+      );
+    }
 
     await query(
       `UPDATE produk SET 
@@ -245,7 +288,6 @@ export async function PUT(request: Request) {
     );
 
     if (is_bundle) {
-      // Hapus yang lama, insert yang baru
       await query("DELETE FROM detail_bundling WHERE bundle_id = ?", [id]);
       if (bundle_items && bundle_items.length > 0) {
         for (const item of bundle_items) {
@@ -257,7 +299,6 @@ export async function PUT(request: Request) {
       }
     }
 
-    // Hapus variasi lama dan insert variasi baru
     await query("DELETE FROM variasi_produk WHERE produk_id = ?", [id]);
     if (variasi && variasi.length > 0) {
       for (const v of variasi) {
@@ -275,7 +316,6 @@ export async function PUT(request: Request) {
       }
     }
 
-    // Ambil data yang sudah di-update
     const updatedProduct: any = await query(
       "SELECT * FROM produk WHERE id = ?",
       [id],
@@ -317,9 +357,11 @@ export async function PUT(request: Request) {
   }
 }
 
-// 4. DELETE: Hapus produk dari database
 export async function DELETE(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 

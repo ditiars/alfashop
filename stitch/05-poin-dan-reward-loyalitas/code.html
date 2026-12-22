@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#faf8ff;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;font-family:'Plus Jakarta Sans',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "secondary-container": "#7cf994", "surface-bright": "#faf8ff", "on-tertiary-container": "#fff7f1", "on-primary-fixed-variant": "#93000b", "primary-fixed-dim": "#ffb4ab", "outline": "#916f6b", "on-primary": "#ffffff", "surface": "#faf8ff", "surface-variant": "#dae2fd", "on-background": "#131b2e", "surface-container-highest": "#dae2fd", "tertiary": "#7f4f00", "surface-container-low": "#f2f3ff", "primary": "#b70011", "secondary": "#006e2d", "on-tertiary-fixed": "#2a1700", "on-surface": "#131b2e", "on-primary-container": "#fff6f5", "tertiary-fixed-dim": "#ffb95f", "primary-container": "#dc2626", "tertiary-container": "#a06500", "on-primary-fixed": "#410002", "on-error-container": "#93000a", "inverse-surface": "#283044", "outline-variant": "#e6bdb8", "inverse-primary": "#ffb4ab", "surface-container": "#eaedff", "surface-container-high": "#e2e7ff", "surface-tint": "#bf0715", "secondary-fixed-dim": "#62df7d", "surface-dim": "#d2d9f4", "inverse-on-surface": "#eef0ff", "background": "#faf8ff", "secondary-fixed": "#7ffc97", "on-surface-variant": "#5c403c", "tertiary-fixed": "#ffddb8", "on-tertiary-fixed-variant": "#653e00", "error": "#ba1a1a", "on-secondary-fixed": "#002109", "error-container": "#ffdad6", "primary-fixed": "#ffdad6", "surface-container-lowest": "#ffffff", "on-secondary": "#ffffff", "on-secondary-fixed-variant": "#005320", "on-secondary-container": "#007230", "on-tertiary": "#ffffff", "on-error": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "margin": "1rem", "space-xs": "0.25rem", "gutter": "0.75rem", "space-sm": "0.5rem" }, fontFamily: { "price-original": ["Plus Jakarta Sans"], "price-wholesale": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-xl": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "price-hero": ["Plus Jakarta Sans"] }, fontSize: { "price-original": ["11px", { "lineHeight": "14px", "letterSpacing": "0em", "fontWeight": "500" }], "price-wholesale": ["14px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-xl-mobile": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-lg": ["15px", { "lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-sm": ["16px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "700" }], "headline-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "700" }], "headline-xl": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "price-hero": ["20px", { "lineHeight": "24px", "letterSpacing": "-0.02em", "fontWeight": "800" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="max-w-md mx-auto h-20 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0 flex-1"><img alt="AlfaShop Logo" class="h-8 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrC5SyosMr9sGf0Am8SITxMMXI65gfMf7-Ou0XITFkycI2282ZYkLkS42ZdZw47F4oBf_QixyLnq1J4-MP8zCXTM00dc7l5rAWYDwv38Fpo7gA45UR1O3fcDXPH1yLvkcMBajQ41zSkGBbr9VpMHgDUW6OP-C-0ldXPUnL5dIm2HOt-GZihW_bF5rdt8fe6txPfRbBiJ2eac5LyGzYsDHK1URsm2Q3mcgoqZdB4qaRU"/><div class="flex flex-col min-w-0"><div class="flex items-center gap-1"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">AlfaShop</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">• Beranda</span></div><button class="flex items-center gap-1 text-left mt-0.5 truncate text-on-surface-variant hover:text-on-surface min-h-[20px]"><span class="material-symbols-outlined text-[14px] text-secondary shrink-0">location_on</span><span class="font-body-sm text-body-sm truncate max-w-[130px] font-medium text-on-surface">Jl. Kenanga No. 14, Jkt</span><span class="material-symbols-outlined text-[14px] shrink-0">expand_more</span></button></div></div><div class="flex items-center gap-space-xs shrink-0"><a aria-label="Chat CS WhatsApp" class="w-11 h-11 flex items-center justify-center rounded-full text-secondary hover:bg-surface-container transition-colors" href="https://wa.me/" rel="noopener noreferrer" target="_blank"><span class="material-symbols-outlined text-[22px]">chat</span></a><button aria-label="Notifikasi" class="relative w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full max-w-md mx-auto px-margin pt-20 pb-28 bg-surface"><div class="flex flex-col w-full gap-space-lg">
+<!-- TOP SUMMARY & MEMBER CARD -->
+<section class="flex flex-col gap-space-md">
+<!-- Virtual Loyalty Card with Subtle Glassmorphism -->
+<div class="relative w-full rounded-xl overflow-hidden shadow-md bg-gradient-to-tr from-inverse-surface via-surface-variant to-surface-container-high p-space-lg text-on-surface">
+<!-- Ambient Sparkle Glow Overlay -->
+<div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-primary/10 blur-2xl pointer-events-none"></div>
+<div class="absolute -left-12 -bottom-10 w-36 h-36 rounded-full bg-secondary-fixed/20 blur-xl pointer-events-none"></div>
+<!-- Card Top: Brand & Badge -->
+<div class="relative z-10 flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-on-primary text-[18px]">local_mall</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm text-primary leading-tight font-extrabold tracking-tight">AlfaMember</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Virtual Privilege</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-lowest/80 backdrop-blur-md shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">Silver Member</span>
+</div>
+</div>
+<!-- Card Mid: Holder Details & Points -->
+<div class="relative z-10 mt- space-y-1">
+<div class="flex items-baseline justify-between pt-3">
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Nama Pemegang</div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Budi Santoso</div>
+</div>
+<div class="text-right">
+<div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Saldo Poin</div>
+<div class="flex items-center justify-end gap-1">
+<span class="material-symbols-outlined text-tertiary-container text-[20px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="font-headline-xl-mobile text-headline-xl-mobile font-extrabold text-on-surface">380</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold self-end mb-1">PTS</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Member Number & Barcode Area -->
+<div class="relative z-10 mt-3 pt-3 bg-surface-container-lowest/70 backdrop-blur-sm rounded-lg p-space-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Member ID</span>
+<span class="font-label-lg text-label-lg font-bold tracking-wider text-on-surface font-mono">ALFA-8829-0192</span>
+</div>
+<button class="flex items-center gap-1.5 px-space-sm py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest transition-all text-on-surface active:scale-95" id="btn-show-qr">
+<span class="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+<span class="font-label-sm text-label-sm font-bold">Pindai di Kasir</span>
+</button>
+</div>
+</div>
+<!-- Tier Progress Box -->
+<div class="w-full rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary text-[20px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">Target Gold Member</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-primary">120 Poin Lagi (76%)</span>
+</div>
+<!-- Linear Gauge -->
+<div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden p-0.5">
+<div class="h-full rounded-full bg-gradient-to-r from-tertiary-fixed-dim to-tertiary-container transition-all duration-700 ease-out" style="width: 76%;"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>380 Poin Terkumpul</span>
+<span>500 Poin (Mencapai Gold 👑)</span>
+</div>
+</div>
+<!-- Informational Rule Accordion / Highlight -->
+<div class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-container-low text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">savings</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Aturan Pengumpulan Poin</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          Dapatkan <strong class="text-secondary font-bold">1 Poin</strong> tiap belanja kelipatan <strong class="text-on-surface font-semibold">Rp 10.000</strong> saat pesanan Selesai. Tukarkan poinmu dengan voucher diskon eksklusif di bawah!
+        </p>
+</div>
+</div>
+</section>
+<!-- TAB NAVIGATION SECTION (Modul 5 PRD Standard) -->
+<section class="flex flex-col w-full gap-space-md">
+<div class="flex items-center justify-between p-1 rounded-full bg-surface-container shadow-inner">
+<button class="flex-1 py-2 px-space-xs rounded-full font-label-md text-label-md font-bold transition-all text-center bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-1" id="tab-btn-catalog" onclick="switchLoyaltyTab('catalog')">
+<span class="material-symbols-outlined text-[18px]">redeem</span>
+<span>Tukar Poin</span>
+</button>
+<button class="flex-1 py-2 px-space-xs rounded-full font-label-md text-label-md font-medium transition-all text-center text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5" id="tab-btn-myvouchers" onclick="switchLoyaltyTab('myvouchers')">
+<span class="material-symbols-outlined text-[18px]">confirmation_number</span>
+<span>Voucher Saya</span>
+<span class="w-4 h-4 rounded-full bg-primary text-on-primary font-label-sm text-[10px] flex items-center justify-center font-bold">2</span>
+</button>
+<button class="flex-1 py-2 px-space-xs rounded-full font-label-md text-label-md font-medium transition-all text-center text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1" id="tab-btn-history" onclick="switchLoyaltyTab('history')">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span>Riwayat</span>
+</button>
+</div>
+<!-- TAB 1 CONTENT: REWARD CATALOG -->
+<div class="flex flex-col gap-space-md" id="tab-panel-catalog">
+<!-- Filter Chips -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 no-scrollbar">
+<button class="px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold shadow-sm whitespace-nowrap">Semua Hadiah</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm font-medium shadow-sm hover:text-on-surface whitespace-nowrap">Paling Populer</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm font-medium shadow-sm hover:text-on-surface whitespace-nowrap">Cukup Poin (4)</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm font-medium shadow-sm hover:text-on-surface whitespace-nowrap">Sembako &amp; Fresh</button>
+</div>
+<!-- Catalog Cards List -->
+<div class="flex flex-col gap-space-sm">
+<!-- REWARD 1: Rp 5.000 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex gap-space-sm">
+<div class="w-14 h-14 rounded-xl bg-tertiary-fixed flex flex-col items-center justify-center shrink-0 text-on-tertiary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+<span class="font-label-sm text-label-sm font-extrabold leading-none mt-0.5">5K</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Voucher Belanja Rp 5.000</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Min. belanja Rp 35.000 • Berlaku 30 hari</span>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-bold">Semua Produk AlfaShop</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 text-tertiary-container font-headline-sm text-headline-sm font-extrabold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span>50</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Poin</span>
+</div>
+</div>
+<div class="pt-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+              Poin Cukup (Sisa 330 PTS)
+            </span>
+<button class="h-9 px-space-md rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold active:scale-95 transition-all shadow-sm flex items-center gap-1" onclick="handleRedeem('Voucher Belanja Rp 5.000', 50)">
+<span>Tukarkan Sekarang</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- REWARD 2: Rp 10.000 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="absolute -top-1.5 right-6 px-2 py-0.5 rounded-b-md bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] font-extrabold uppercase tracking-wide">
+            Terfavorit
+          </div>
+<div class="flex items-start justify-between gap-space-sm pt-1">
+<div class="flex gap-space-sm">
+<div class="w-14 h-14 rounded-xl bg-tertiary-fixed flex flex-col items-center justify-center shrink-0 text-on-tertiary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+<span class="font-label-sm text-label-sm font-extrabold leading-none mt-0.5">10K</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Voucher Belanja Rp 10.000</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Min. belanja Rp 60.000 • Berlaku 30 hari</span>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-bold">Hemat Pasti</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 text-tertiary-container font-headline-sm text-headline-sm font-extrabold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span>100</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Poin</span>
+</div>
+</div>
+<div class="pt-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+              Poin Cukup (Sisa 280 PTS)
+            </span>
+<button class="h-9 px-space-md rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold active:scale-95 transition-all shadow-sm flex items-center gap-1" onclick="handleRedeem('Voucher Belanja Rp 10.000', 100)">
+<span>Tukarkan Sekarang</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- REWARD 3: Diskon 10% -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex gap-space-sm">
+<div class="w-14 h-14 rounded-xl bg-primary-fixed flex flex-col items-center justify-center shrink-0 text-on-primary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[24px]">percent</span>
+<span class="font-label-sm text-label-sm font-extrabold leading-none mt-0.5">10% OFF</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Voucher Diskon 10%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Min. belanja Rp 50.000 • Maks. Rp 20.000</span>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-bold">Khusus Member Silver</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 text-tertiary-container font-headline-sm text-headline-sm font-extrabold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span>150</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Poin</span>
+</div>
+</div>
+<div class="pt-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+              Poin Cukup (Sisa 230 PTS)
+            </span>
+<button class="h-9 px-space-md rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold active:scale-95 transition-all shadow-sm flex items-center gap-1" onclick="handleRedeem('Voucher Diskon 10%', 150)">
+<span>Tukarkan Sekarang</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- REWARD 4: Rp 25.000 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex gap-space-sm">
+<div class="w-14 h-14 rounded-xl bg-tertiary-fixed flex flex-col items-center justify-center shrink-0 text-on-tertiary-fixed shadow-sm">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+<span class="font-label-sm text-label-sm font-extrabold leading-none mt-0.5">25K</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Voucher Belanja Rp 25.000</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Min. belanja Rp 120.000 • Berlaku 30 hari</span>
+<div class="flex items-center gap-1 mt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-bold">Paket Mingguan</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 text-tertiary-container font-headline-sm text-headline-sm font-extrabold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span>200</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Poin</span>
+</div>
+</div>
+<div class="pt-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+              Poin Cukup (Sisa 180 PTS)
+            </span>
+<button class="h-9 px-space-md rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold active:scale-95 transition-all shadow-sm flex items-center gap-1" onclick="handleRedeem('Voucher Belanja Rp 25.000', 200)">
+<span>Tukarkan Sekarang</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- REWARD 5: Rp 50.000 (LOCKED / KURANG 20 POIN) -->
+<div class="rounded-xl bg-surface-container-low p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden opacity-90">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex gap-space-sm">
+<div class="w-14 h-14 rounded-xl bg-surface-container-highest flex flex-col items-center justify-center shrink-0 text-on-surface-variant shadow-inner">
+<span class="material-symbols-outlined text-[24px]">lock</span>
+<span class="font-label-sm text-label-sm font-extrabold leading-none mt-0.5">50K</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Voucher Super Hemat Rp 50.000</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Min. belanja Rp 200.000 • Berlaku 30 hari</span>
+<!-- Tiny Progress toward 400 -->
+<div class="flex items-center gap-2 mt-1.5">
+<div class="w-24 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-container rounded-full" style="width: 95%;"></div>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-tertiary">380/400 PTS</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-0.5 text-on-surface-variant font-headline-sm text-headline-sm font-extrabold">
+<span class="material-symbols-outlined text-[16px]">stars</span>
+<span>400</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Poin</span>
+</div>
+</div>
+<div class="pt-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-error font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">info</span>
+              Kurang 20 Poin Lagi
+            </span>
+<button class="h-9 px-space-md rounded-full bg-surface-container-highest text-on-surface-variant font-label-md text-label-md font-bold cursor-not-allowed opacity-75" disabled="">
+              Belum Cukup
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB 2 CONTENT: MY VOUCHERS PANEL -->
+<div class="hidden flex-col gap-space-md" id="tab-panel-myvouchers">
+<!-- Active Voucher 1 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Potongan Rp 10.000</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Min. Belanja Rp 60.000</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-extrabold uppercase">Aktif</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Kode Voucher</span>
+<span class="font-label-lg text-label-lg font-mono font-bold text-on-surface tracking-wider">ALFA-SLV-10K-9X8</span>
+</div>
+<button class="px-space-sm py-1.5 rounded-md bg-surface-container-highest hover:bg-surface-container transition-colors text-on-surface font-label-sm text-label-sm font-bold flex items-center gap-1 active:scale-95" onclick="copyVoucherCode('ALFA-SLV-10K-9X8')">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>Salin</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Berlaku s/d 28 Apr 2025</span>
+<a class="px-space-md py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold text-center active:scale-95 transition-all shadow-sm" href="#">
+            Pakai di Checkout
+          </a>
+</div>
+</div>
+<!-- Active Voucher 2 -->
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[24px]">local_shipping</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Gratis Ongkir Instan</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Radius 5km • Min. Rp 50.000</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-extrabold uppercase">Aktif</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Kode Voucher</span>
+<span class="font-label-lg text-label-lg font-mono font-bold text-on-surface tracking-wider">FREE-INSTANT-402</span>
+</div>
+<button class="px-space-sm py-1.5 rounded-md bg-surface-container-highest hover:bg-surface-container transition-colors text-on-surface font-label-sm text-label-sm font-bold flex items-center gap-1 active:scale-95" onclick="copyVoucherCode('FREE-INSTANT-402')">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>Salin</span>
+</button>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Berlaku s/d 15 Mei 2025</span>
+<a class="px-space-md py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold text-center active:scale-95 transition-all shadow-sm" href="#">
+            Pakai di Checkout
+          </a>
+</div>
+</div>
+</div>
+<!-- TAB 3 CONTENT: POINTS HISTORY LOG -->
+<div class="hidden flex-col gap-space-sm" id="tab-panel-history">
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm divide-y-0">
+<!-- Log Item 1: EARN -->
+<div class="flex items-center justify-between py-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Pesanan #ORD-89210</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Minyak Bimoli 6 pouch • Kemarin</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-headline-sm font-extrabold text-secondary">+21 Poin</span>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Selesai</div>
+</div>
+</div>
+<!-- Log Item 2: REDEEM -->
+<div class="flex items-center justify-between py-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-error-container flex items-center justify-center text-on-error-container shrink-0">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Tukar Hadiah</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Voucher Belanja Rp 5.000 • 3 Hari lalu</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-headline-sm font-extrabold text-primary">-50 Poin</span>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Berhasil</div>
+</div>
+</div>
+<!-- Log Item 3: EARN -->
+<div class="flex items-center justify-between py-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Pesanan #ORD-88129</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Beras &amp; Telur Ayam • 5 Hari lalu</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-headline-sm font-extrabold text-secondary">+18 Poin</span>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Selesai</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- QUICK PREVIEW: ACTIVE VOUCHER READY TO USE (Shown under catalog) -->
+<section class="flex flex-col gap-space-xs" id="preview-active-voucher">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Voucher Saya yang Aktif</span>
+<button class="font-label-md text-label-md font-bold text-primary hover:underline" onclick="switchLoyaltyTab('myvouchers')">Lihat Semua (2)</button>
+</div>
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed shrink-0 font-bold">
+<span class="material-symbols-outlined text-[24px]">local_activity</span>
+</div>
+<div>
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">Potongan Rp 10.000</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Min. Belanja Rp 60.000 • S/d 28 Apr 2025</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-extrabold">Siap Pakai</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low mt-1">
+<div class="font-label-md text-label-md font-mono font-bold text-on-surface">ALFA-SLV-10K-9X8</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-3 py-1.5 rounded-full bg-surface-container-highest font-label-sm text-label-sm font-bold text-on-surface active:scale-95 transition-all" onclick="copyVoucherCode('ALFA-SLV-10K-9X8')">Salin</button>
+<a class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold active:scale-95 transition-all shadow-sm" href="#">Gunakan</a>
+</div>
+</div>
+</div>
+</section>
+<!-- QUICK PREVIEW: RECENT LOG HIGHLIGHT -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Aktivitas Poin Terakhir</span>
+<button class="font-label-md text-label-md font-bold text-primary hover:underline" onclick="switchLoyaltyTab('history')">Semua Riwayat</button>
+</div>
+<div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Pesanan #ORD-89210 Selesai</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Kemarin • Belanja Rp 215.000</span>
+</div>
+</div>
+<span class="font-headline-sm text-headline-sm font-extrabold text-secondary">+21 PTS</span>
+</div>
+</section>
+<!-- REDEEM CONFIRMATION MODAL (INTERACTIVE) -->
+<div class="fixed inset-0 z-50 bg-on-background/50 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-margin transition-opacity" id="redeem-modal">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl p-space-lg shadow-xl flex flex-col gap-space-md animate-in slide-in-from-bottom duration-200">
+<div class="w-12 h-1.5 rounded-full bg-surface-container-highest mx-auto sm:hidden"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface">Konfirmasi Penukaran</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface" onclick="closeRedeemModal()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hadiah Yang Dipilih:</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface" id="modal-voucher-name">Voucher Belanja</span>
+<div class="flex items-center justify-between mt-2 pt-2 border-t border-surface-container">
+<span class="font-body-md text-body-md text-on-surface-variant">Poin Diberikan:</span>
+<span class="font-headline-sm text-headline-sm font-extrabold text-tertiary-container" id="modal-points-cost">50 PTS</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-2">
+<button class="flex-1 py-3 rounded-full bg-surface-container font-label-md text-label-md font-bold text-on-surface" onclick="closeRedeemModal()">Batal</button>
+<button class="flex-1 py-3 rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold shadow-md active:scale-95 transition-all" onclick="confirmRedeemSuccess()">Tukar Sekarang</button>
+</div>
+</div>
+</div>
+<!-- QR SCANNER BOTTOM SHEET (VIRTUAL SCAN MODAL) -->
+<div class="fixed inset-0 z-50 bg-on-background/50 backdrop-blur-sm hidden items-center justify-center p-margin transition-opacity" id="qr-modal">
+<div class="w-full max-w-sm bg-surface-container-lowest rounded-2xl p-space-lg shadow-xl flex flex-col items-center text-center gap-space-md">
+<div class="flex items-center justify-between w-full">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">Scan di Kasir Toko</span>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" onclick="closeQrModal()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Simulated Barcode & QR Box -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-inner flex flex-col items-center gap-3">
+<!-- SVG QR Code Representation -->
+<svg class="w-44 h-44 text-on-surface" fill="currentColor" viewbox="0 0 100 100">
+<path d="M0,0 h30 v30 h-30 z M10,10 h10 v10 h-10 z M70,0 h30 v30 h-30 z M80,10 h10 v10 h-10 z M0,70 h30 v30 h-30 z M10,80 h10 v10 h-10 z M40,10 h10 v10 h-10 z M50,20 h10 v10 h-10 z M10,40 h10 v10 h-10 z M30,40 h20 v10 h-20 z M70,40 h10 v10 h-10 z M40,60 h10 v20 h-10 z M60,60 h20 v10 h-20 z M80,80 h10 v20 h-10 z M60,80 h10 v10 h-10 z"></path>
+</svg>
+<span class="font-mono font-bold tracking-widest text-on-surface text-label-lg">ALFA-8829-0192</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tunjukkan kode QR ini ke kasir AlfaShop terdekat sebelum pembayaran untuk mencatat poin belanja.</p>
+<button class="w-full py-2.5 rounded-full bg-surface-container text-on-surface font-label-md text-label-md font-bold" onclick="closeQrModal()">Tutup</button>
+</div>
+</div>
+<!-- TOAST NOTIFICATION -->
+<div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-on-surface text-inverse-on-surface font-label-md text-label-md shadow-lg flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300" id="toast">
+<span class="material-symbols-outlined text-[18px] text-secondary-container">check_circle</span>
+<span id="toast-text">Kode voucher berhasil disalin!</span>
+</div>
+</div>
+<script>
+  // Tab Switcher Logic
+  function switchLoyaltyTab(tab) {
+    const pCatalog = document.getElementById('tab-panel-catalog');
+    const pMyVouchers = document.getElementById('tab-panel-myvouchers');
+    const pHistory = document.getElementById('tab-panel-history');
+    
+    const bCatalog = document.getElementById('tab-btn-catalog');
+    const bMyVouchers = document.getElementById('tab-btn-myvouchers');
+    const bHistory = document.getElementById('tab-btn-history');
+
+    // Reset all tabs
+    [pCatalog, pMyVouchers, pHistory].forEach(p => p.classList.add('hidden'));
+    [bCatalog, bMyVouchers, bHistory].forEach(b => {
+      b.className = "flex-1 py-2 px-space-xs rounded-full font-label-md text-label-md font-medium transition-all text-center text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5";
+    });
+
+    if (tab === 'catalog') {
+      pCatalog.classList.remove('hidden');
+      bCatalog.className = "flex-1 py-2 px-space-xs rounded-full font-label-md text-label-md font-bold transition-all text-center bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-1";
+    } else if (tab === 'myvouchers') {
+      pMyVouchers.classList.remove('hidden');
+      bMyVouchers.className = "flex-1 py-2 px-space-xs rounded-full font-label-md text-label-md font-bold transition-all text-center bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-1.5";
+    } else if (tab === 'history') {
+      pHistory.classList.remove('hidden');
+      bHistory.className = "flex-1 py-2 px-space-xs rounded-full font-label-md text-label-md font-bold transition-all text-center bg-surface-container-lowest text-primary shadow-sm flex items-center justify-center gap-1";
+    }
+  }
+
+  // Toast Function
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    toastText.innerText = message;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100');
+    setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      toast.classList.add('opacity-0', 'pointer-events-none');
+    }, 2400);
+  }
+
+  // Copy Voucher Code
+  function copyVoucherCode(code) {
+    navigator.clipboard.writeText(code).then(() => {
+      showToast('Kode ' + code + ' disalin!');
+    }).catch(() => {
+      showToast('Kode ' + code + ' disalin!');
+    });
+  }
+
+  // Modal Redeem Handlers
+  let currentRedeemItem = '';
+  let currentCost = 0;
+
+  function handleRedeem(name, cost) {
+    currentRedeemItem = name;
+    currentCost = cost;
+    document.getElementById('modal-voucher-name').innerText = name;
+    document.getElementById('modal-points-cost').innerText = cost + ' PTS';
+    const modal = document.getElementById('redeem-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeRedeemModal() {
+    const modal = document.getElementById('redeem-modal');
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+  }
+
+  function confirmRedeemSuccess() {
+    closeRedeemModal();
+    showToast('Berhasil menukarkan ' + currentCost + ' poin!');
+    setTimeout(() => {
+      switchLoyaltyTab('myvouchers');
+    }, 600);
+  }
+
+  // QR Modal Handlers
+  const btnQr = document.getElementById('btn-show-qr');
+  if (btnQr) {
+    btnQr.addEventListener('click', () => {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+  }
+
+  function closeQrModal() {
+    const modal = document.getElementById('qr-modal');
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+  }
+</script></main><nav class="fixed bottom-0 left-0 right-0 z-50 pb-safe pointer-events-none" data-active-classes="text-primary font-bold"><div class="max-w-md mx-auto px-margin pb-3"><div class="pointer-events-auto h-16 rounded-full bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_4px_24px_rgba(19,27,46,0.08)] flex items-center justify-around px-space-xs"><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-all gap-0.5 relative" data-path="beranda" href="#"><span class="material-symbols-outlined text-[22px]">storefront</span><span class="font-label-sm text-label-sm">Beranda</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-all gap-0.5 relative" data-path="poin-&amp;-rewards" href="#"><span class="material-symbols-outlined text-[22px] text-tertiary-container">stars</span><span class="font-label-sm text-label-sm">Poin</span><span class="absolute -top-1 right-2 px-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[9px] leading-tight font-extrabold">+50</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-all gap-0.5 relative" data-path="keranjang" href="#"><span class="material-symbols-outlined text-[22px]">shopping_cart</span><span class="font-label-sm text-label-sm">Keranjang</span><span class="absolute -top-0.5 right-2 min-w-[16px] h-4 px-1 rounded-full bg-primary text-on-primary font-label-sm text-[10px] flex items-center justify-center leading-none font-bold">3</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-all gap-0.5" data-path="riwayat-pesanan" href="#"><span class="material-symbols-outlined text-[22px]">receipt_long</span><span class="font-label-sm text-label-sm">Riwayat</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-12 text-on-surface-variant hover:text-on-surface transition-all gap-0.5" data-path="profil-member" href="#"><span class="material-symbols-outlined text-[22px]">badge</span><span class="font-label-sm text-label-sm">Profil</span></a></div></div></nav></body></html>

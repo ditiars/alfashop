@@ -1,55 +1,95 @@
 import { NextResponse } from "next/server";
-import mysql from "mysql2/promise";
+import { query } from "@/lib/mysql";
+import { requireAdmin } from "@/lib/auth";
+import { ensureSchema } from "@/lib/schema";
 
-// Buat koneksi ke database MySQL kamu
-const dbConfig = {
-  host: "localhost",
-  user: "root", // Default XAMPP biasanya root
-  password: "", // Kosongkan jika XAMPP kamu tidak dipassword
-  database: "alfashop", // Nama database yang tadi kita buat
-};
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-// 1. Fungsi GET: Untuk membaca status toko (Dipakai oleh halaman Pelanggan)
 export async function GET() {
   try {
-    const connection = await mysql.createConnection(dbConfig);
-    const [rows]: any = await connection.execute(
-      "SELECT is_open FROM pengaturan WHERE id = 1",
+    await ensureSchema();
+    const rows: any = await query(
+      "SELECT * FROM pengaturan WHERE id = 1 LIMIT 1",
     );
-    await connection.end();
 
-    // Mengembalikan nilai 1 (true) atau 0 (false)
-    return NextResponse.json({ is_open: rows[0].is_open === 1 });
-  } catch (error) {
-    console.error(error);
+    if (!rows || rows.length === 0) {
+      return NextResponse.json(
+        {
+          is_open: true,
+          isOpen: true,
+          ongkir: 0,
+          min_belanja_kurir: 150000,
+          nama_toko: "AlfaShop",
+          alamat_toko: "Jalan pasewaran, Krajan, Watukebo, wongsorejo, Banyuwangi",
+        },
+        {
+          headers: {
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+          },
+        },
+      );
+    }
+
+    const row = rows[0];
+    const isOpenBool = Boolean(row.is_open);
     return NextResponse.json(
-      { error: "Gagal membaca status toko" },
-      { status: 500 },
+      {
+        is_open: isOpenBool,
+        isOpen: isOpenBool,
+        ongkir: Number(row.ongkir ?? row.ongkir_standar ?? 0),
+        min_belanja_kurir:
+          row.min_belanja_kurir !== undefined && row.min_belanja_kurir !== null
+            ? Number(row.min_belanja_kurir)
+            : 150000,
+        nama_toko: row.nama_toko || "AlfaShop",
+        alamat_toko:
+          row.alamat_toko ||
+          "Jalan pasewaran, Krajan, Watukebo, wongsorejo, Banyuwangi",
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      },
+    );
+  } catch (error: any) {
+    console.error("Error membaca status toko:", error);
+    return NextResponse.json(
+      {
+        is_open: false,
+        isOpen: false,
+        error: "Gagal membaca status toko",
+      },
+      {
+        status: 500,
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      },
     );
   }
 }
 
-// 2. Fungsi PUT: Untuk mengubah status toko (Dipakai oleh tombol saklar Admin)
 export async function PUT(request: Request) {
   try {
-    const body = await request.json();
-    const { is_open } = body;
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
 
-    // Konversi boolean (true/false) jadi angka 1 atau 0 untuk MySQL
+    const body = await request.json();
+    const is_open = body.is_open ?? body.isOpen;
     const dbValue = is_open ? 1 : 0;
 
-    const connection = await mysql.createConnection(dbConfig);
-    await connection.execute("UPDATE pengaturan SET is_open = ? WHERE id = 1", [
-      dbValue,
-    ]);
-    await connection.end();
+    await query("UPDATE pengaturan SET is_open = ? WHERE id = 1", [dbValue]);
 
     return NextResponse.json({
-      message: "Status toko berhasil diubah!",
-      is_open,
+      success: true,
+      message: "Status operasional toko berhasil diubah!",
+      is_open: Boolean(dbValue),
+      isOpen: Boolean(dbValue),
     });
-  } catch (error) {
-    console.error(error);
+  } catch (error: any) {
+    console.error("Error update status toko:", error);
     return NextResponse.json(
       { error: "Gagal mengubah status toko" },
       { status: 500 },

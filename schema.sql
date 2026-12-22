@@ -140,13 +140,15 @@ CREATE TABLE `users` (
   `password` varchar(255) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `role` enum('admin','pelanggan') DEFAULT 'pelanggan',
+  `poin` int(11) NOT NULL DEFAULT 0,
+  `total_poin_diperoleh` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `users` (`id`, `name`, `email`, `whatsapp`, `password`, `created_at`, `role`) VALUES
-(2, 'Aska Dafia Ramadhani', 'ramadhanidafian5@gmail.com', '62 813-2913-732', '$2b$10$ltUD9PLL/ABEGYj.2JQB1OzQXwot/k266U92hqAp6rcXMVn0fEG6q', '2026-05-14 06:36:17', 'pelanggan'),
-(3, 'Anis Nur Aini', 'admin@alfashop.com', '087728450708', '$2b$10$gv0xvI9tp/vzFhdGomUFP.EFsoSggMqZLcW2H9Kb1PGsT6hdkrd/e', '2026-06-01 15:15:22', 'admin');
+INSERT INTO `users` (`id`, `name`, `email`, `whatsapp`, `password`, `created_at`, `role`, `poin`, `total_poin_diperoleh`) VALUES
+(2, 'Aska Dafia Ramadhani', 'ramadhanidafian5@gmail.com', '62 813-2913-732', '$2b$10$ltUD9PLL/ABEGYj.2JQB1OzQXwot/k266U92hqAp6rcXMVn0fEG6q', '2026-05-14 06:36:17', 'pelanggan', 1164, 1164),
+(3, 'Anis Nur Aini', 'admin@alfashop.com', '087728450708', '$2b$10$gv0xvI9tp/vzFhdGomUFP.EFsoSggMqZLcW2H9Kb1PGsT6hdkrd/e', '2026-06-01 15:15:22', 'admin', 0, 0);
 
 -- 9. Table structure for table `voucher`
 CREATE TABLE `voucher` (
@@ -186,6 +188,63 @@ CREATE TABLE `detail_bundling` (
   PRIMARY KEY (`id`),
   FOREIGN KEY (`bundle_id`) REFERENCES `produk`(`id`) ON DELETE CASCADE,
   FOREIGN KEY (`produk_id`) REFERENCES `produk`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 12. Table structure for table `reward_poin` (Katalog Voucher Reward yang dapat ditukarkan Poin)
+CREATE TABLE `reward_poin` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nama_reward` varchar(255) NOT NULL,
+  `deskripsi` text DEFAULT NULL,
+  `poin_dibutuhkan` int(11) NOT NULL,
+  `tipe_diskon` enum('nominal','persen') NOT NULL DEFAULT 'nominal',
+  `nilai_diskon` int(11) NOT NULL,
+  `min_belanja` int(11) DEFAULT 0,
+  `max_diskon` int(11) DEFAULT NULL,
+  `masa_berlaku_hari` int(11) DEFAULT 30,
+  `aktif` tinyint(1) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `reward_poin` (`id`, `nama_reward`, `deskripsi`, `poin_dibutuhkan`, `tipe_diskon`, `nilai_diskon`, `min_belanja`, `max_diskon`, `masa_berlaku_hari`, `aktif`) VALUES
+(1, 'Voucher Belanja Rp 5.000', 'Potongan Rp 5.000 untuk belanja min. Rp 35.000', 50, 'nominal', 5000, 35000, NULL, 30, 1),
+(2, 'Voucher Belanja Rp 10.000', 'Potongan Rp 10.000 untuk belanja min. Rp 60.000', 100, 'nominal', 10000, 60000, NULL, 30, 1),
+(3, 'Voucher Diskon 10%', 'Diskon 10% (Maks. Rp 20.000) untuk belanja min. Rp 50.000', 150, 'persen', 10, 50000, 20000, 30, 1),
+(4, 'Voucher Belanja Rp 25.000', 'Potongan Rp 25.000 untuk belanja min. Rp 120.000', 200, 'nominal', 25000, 120000, NULL, 30, 1),
+(5, 'Voucher Super Hemat Rp 50.000', 'Potongan Rp 50.000 untuk belanja min. Rp 200.000', 400, 'nominal', 50000, 200000, NULL, 30, 1);
+
+-- 13. Table structure for table `voucher_pelanggan` (Voucher Eksklusif milik Pelanggan hasil tukar poin)
+CREATE TABLE `voucher_pelanggan` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `reward_id` int(11) DEFAULT NULL,
+  `kode_voucher` varchar(50) NOT NULL,
+  `tipe_diskon` enum('nominal','persen') NOT NULL,
+  `nilai_diskon` int(11) NOT NULL,
+  `min_belanja` int(11) DEFAULT 0,
+  `max_diskon` int(11) DEFAULT NULL,
+  `sudah_dipakai` tinyint(1) DEFAULT 0,
+  `pesanan_id` int(11) DEFAULT NULL,
+  `berlaku_sampai` datetime NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `kode_voucher` (`kode_voucher`),
+  KEY `user_id` (`user_id`),
+  KEY `sudah_dipakai` (`sudah_dipakai`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 14. Table structure for table `riwayat_poin` (Catatan Mutasi Poin Masuk & Keluar)
+CREATE TABLE `riwayat_poin` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `pesanan_id` int(11) DEFAULT NULL,
+  `tipe` enum('masuk','keluar') NOT NULL,
+  `jumlah_poin` int(11) NOT NULL,
+  `saldo_akhir` int(11) NOT NULL,
+  `keterangan` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 COMMIT;

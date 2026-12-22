@@ -44,6 +44,9 @@ export default function NotifAdmin() {
   const hasUnread = notifications.some((n) => !n.isRead);
 
   const playSound = () => {
+    if (typeof window !== "undefined" && localStorage.getItem("admin_audio_muted") === "true") {
+      return;
+    }
     const audio = new Audio("/notif.mp3");
     audio
       .play()

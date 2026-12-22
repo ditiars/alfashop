@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-// GET: Ambil semua banner
 export async function GET() {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const rows = await query(
       "SELECT * FROM banner ORDER BY urutan ASC, created_at DESC",
     );
@@ -15,9 +18,11 @@ export async function GET() {
   }
 }
 
-// POST: Tambah banner baru
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const { judul, gambar_url, link_url, urutan } = body;
 
@@ -39,9 +44,11 @@ export async function POST(request: Request) {
   }
 }
 
-// PUT: Update banner (urutan, status aktif, atau data lain)
 export async function PUT(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const { id, judul, gambar_url, link_url, urutan, aktif } = body;
 
@@ -66,9 +73,11 @@ export async function PUT(request: Request) {
   }
 }
 
-// DELETE: Hapus banner
 export async function DELETE(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id)

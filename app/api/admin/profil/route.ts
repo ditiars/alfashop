@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
 import bcrypt from "bcryptjs";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
 
-    if (!id)
-      return NextResponse.json(
-        { error: "ID User tidak diberikan" },
-        { status: 400 },
-      );
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id") || String(auth.user.id);
 
     const users: any = await query(
       "SELECT id, name, email, whatsapp, role FROM users WHERE id = ?",
@@ -36,19 +34,24 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const { id, name, email, whatsapp, password } = await request.json();
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
 
-    if (!id)
+    const { id, name, email, whatsapp, currentPassword, password } =
+      await request.json();
+
+    const targetId = Number(id || auth.user.id);
+    if (targetId !== auth.user.id) {
       return NextResponse.json(
-        { error: "ID Admin tidak ditemukan" },
-        { status: 400 },
+        { error: "Tidak berhak mengubah akun admin lain" },
+        { status: 403 },
       );
+    }
 
-    // Cek apakah email sudah dipakai oleh user lain
     if (email) {
       const emailCheck: any = await query(
         "SELECT id FROM users WHERE email = ? AND id != ?",
-        [email, id],
+        [email, targetId],
       );
       if (emailCheck.length > 0) {
         return NextResponse.json(
@@ -59,15 +62,42 @@ export async function PATCH(request: Request) {
     }
 
     if (password && password.trim() !== "") {
+      if (!currentPassword) {
+        return NextResponse.json(
+          { error: "Kata sandi saat ini wajib diisi!" },
+          { status: 400 },
+        );
+      }
+      const userRows: any = await query(
+        "SELECT password FROM users WHERE id = ? LIMIT 1",
+        [targetId],
+      );
+      if (userRows.length === 0) {
+        return NextResponse.json(
+          { error: "Akun admin tidak ditemukan" },
+          { status: 404 },
+        );
+      }
+      const isValidCurrent = bcrypt.compareSync(
+        currentPassword,
+        userRows[0].password,
+      );
+      if (!isValidCurrent) {
+        return NextResponse.json(
+          { error: "Kata sandi saat ini tidak sesuai!" },
+          { status: 400 },
+        );
+      }
+
       const hashedPassword = bcrypt.hashSync(password, 10);
       await query(
         "UPDATE users SET name = ?, email = ?, whatsapp = ?, password = ? WHERE id = ?",
-        [name, email, whatsapp, hashedPassword, id],
+        [name, email, whatsapp, hashedPassword, targetId],
       );
     } else {
       await query(
         "UPDATE users SET name = ?, email = ?, whatsapp = ? WHERE id = ?",
-        [name, email, whatsapp, id],
+        [name, email, whatsapp, targetId],
       );
     }
 

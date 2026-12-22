@@ -20,9 +20,11 @@ import { generateReceiptText } from "@/lib/format";
 const DAFTAR_KATEGORI = [
   "Semua",
   "Beras & Sembako",
+  "Minyak & Dapur",
   "Minuman",
   "Makanan Ringan",
   "Mie & Instan",
+  "Sabun & Kebersihan",
   "Sabun & Deterjen",
   "Bumbu Dapur",
   "Lainnya",
@@ -30,8 +32,14 @@ const DAFTAR_KATEGORI = [
 
 interface CartItem {
   id: number;
+  variasi_id?: number | null;
+  nama_variasi?: string | null;
   nama_produk: string;
   harga: number;
+  harga_dasar: number;
+  harga_grosir: number;
+  min_grosir: number;
+  promo_nominal: number;
   gambar_url: string;
   quantity: number;
   stok: number;
@@ -43,10 +51,13 @@ export default function KasirPOSPage() {
 
   // State Kasir
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [mobileTab, setMobileTab] = useState<"katalog" | "keranjang">("katalog");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterKategori, setFilterKategori] = useState("Semua");
   const [uangDibayar, setUangDibayar] = useState<number | "">("");
   const [noWA, setNoWA] = useState("");
+  const [memberId, setMemberId] = useState("");
+  const [variasiModalProduk, setVariasiModalProduk] = useState<any | null>(null);
   const [isCheckout, setIsCheckout] = useState(false);
   const [pesanSukses, setPesanSukses] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -146,22 +157,57 @@ export default function KasirPOSPage() {
     setTimeout(() => setToastMessage(null), 2500);
   };
 
-  const handleAddToCart = (produk: any) => {
-    if (produk.stok <= 0) {
-      showToast(`❌ Stok ${produk.nama_produk} habis!`);
+  const computeCartPrice = (
+    hargaDasar: number,
+    hargaGrosir: number,
+    minGrosir: number,
+    promoNominal: number,
+    qty: number,
+  ) => {
+    const base =
+      hargaGrosir > 0 && minGrosir > 0 && qty >= minGrosir
+        ? hargaGrosir
+        : hargaDasar;
+    return Math.max(0, base - promoNominal);
+  };
+
+  const addItemWithVariation = (produk: any, variasi: any | null = null) => {
+    const stokTersedia = variasi ? Number(variasi.stok || 0) : Number(produk.stok || 0);
+    if (stokTersedia <= 0) {
+      showToast(`❌ Stok ${produk.nama_produk}${variasi ? ` (${variasi.nama_variasi})` : ""} habis!`);
       return;
     }
 
+    const promoNominal = produk.is_promo && Number(produk.promo_nominal) > 0 ? Number(produk.promo_nominal) : 0;
+    const hargaDasar = variasi ? Number(variasi.harga || 0) : Number(produk.harga_asli ?? produk.harga ?? 0);
+    const hargaGrosir = variasi ? Number(variasi.harga_grosir || 0) : Number(produk.harga_grosir || 0);
+    const minGrosir = variasi ? Number(variasi.min_grosir || 0) : Number(produk.min_grosir || 0);
+    const variasiId = variasi ? Number(variasi.id) : null;
+    const namaVariasi = variasi ? variasi.nama_variasi : null;
+
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === produk.id);
+      const existing = prev.find(
+        (item) => item.id === produk.id && (item.variasi_id || null) === variasiId,
+      );
       if (existing) {
-        if (existing.quantity >= produk.stok) {
-          showToast(`⚠️ Maksimal stok tercapai (${produk.stok} pcs)!`);
+        if (existing.quantity >= stokTersedia) {
+          showToast(`⚠️ Maksimal stok tercapai (${stokTersedia} pcs)!`);
           return prev;
         }
+        const nextQty = existing.quantity + 1;
         return prev.map((item) =>
-          item.id === produk.id
-            ? { ...item, quantity: item.quantity + 1 }
+          item.id === produk.id && (item.variasi_id || null) === variasiId
+            ? {
+                ...item,
+                quantity: nextQty,
+                harga: computeCartPrice(
+                  item.harga_dasar,
+                  item.harga_grosir,
+                  item.min_grosir,
+                  item.promo_nominal,
+                  nextQty,
+                ),
+              }
             : item,
         );
       }
@@ -169,35 +215,74 @@ export default function KasirPOSPage() {
         ...prev,
         {
           id: produk.id,
+          variasi_id: variasiId,
+          nama_variasi: namaVariasi,
           nama_produk: produk.nama_produk,
-          harga: produk.harga,
+          harga: computeCartPrice(hargaDasar, hargaGrosir, minGrosir, promoNominal, 1),
+          harga_dasar: hargaDasar,
+          harga_grosir: hargaGrosir,
+          min_grosir: minGrosir,
+          promo_nominal: promoNominal,
           gambar_url: produk.gambar_url,
           quantity: 1,
-          stok: produk.stok,
+          stok: stokTersedia,
         },
       ];
     });
     if (navigator.vibrate) navigator.vibrate(50);
   };
 
-  const updateQuantity = (id: number, delta: number) => {
+  const handleAddToCart = (produk: any) => {
+    if (produk.stok <= 0) {
+      showToast(`❌ Stok ${produk.nama_produk} habis!`);
+      return;
+    }
+    if (produk.variasi && produk.variasi.length > 0) {
+      if (produk.variasi.length === 1) {
+        addItemWithVariation(produk, produk.variasi[0]);
+      } else {
+        setVariasiModalProduk(produk);
+      }
+      return;
+    }
+    addItemWithVariation(produk, null);
+  };
+
+  const updateQuantity = (id: number, variasiId: number | null, delta: number) => {
     setCart((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
+      prev.flatMap((item) => {
+        if (item.id === id && (item.variasi_id || null) === (variasiId || null)) {
           const newQty = item.quantity + delta;
+          if (newQty <= 0) return [];
           if (delta > 0 && newQty > item.stok) {
             showToast(`⚠️ Stok hanya tersisa ${item.stok} pcs!`);
-            return item;
+            return [item];
           }
-          return newQty > 0 ? { ...item, quantity: newQty } : item;
+          return [
+            {
+              ...item,
+              quantity: newQty,
+              harga: computeCartPrice(
+                item.harga_dasar,
+                item.harga_grosir,
+                item.min_grosir,
+                item.promo_nominal,
+                newQty,
+              ),
+            },
+          ];
         }
-        return item;
+        return [item];
       }),
     );
   };
 
-  const removeFromCart = (id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
+  const removeFromCart = (id: number, variasiId: number | null = null) => {
+    setCart((prev) =>
+      prev.filter(
+        (item) => !(item.id === id && (item.variasi_id || null) === (variasiId || null)),
+      ),
+    );
     showToast("Barang dihapus dari pesanan");
   };
 
@@ -240,11 +325,14 @@ export default function KasirPOSPage() {
 
     const payload = {
       nama_pelanggan: "Pelanggan Kasir" + (isOffline ? " (Offline)" : ""),
+      whatsapp: noWA.trim() || null,
+      member_id: memberId.trim() || null,
       total_harga: totalBelanja,
       uang_dibayar: uangDibayar,
       kembalian: kembalian,
       items: cart.map((item) => ({
         id: item.id,
+        variasi_id: item.variasi_id || null,
         qty: item.quantity,
         harga: item.harga,
       })),
@@ -265,10 +353,15 @@ export default function KasirPOSPage() {
       const data = await res.json();
       if (!res.ok)
         throw new Error(
-          data.message || "Gagal memproses transaksi ke database",
+          data.error || data.message || "Gagal memproses transaksi ke database",
         );
 
       orderId = data.pesanan_id || data.id;
+      if (data.poin_awarded > 0) {
+        showToast(
+          `✅ +${data.poin_awarded} AlfaPoin diberikan ke ${data.pelanggan_nama || "Member"}!`,
+        );
+      }
     } catch (err: any) {
       // Simpan transaksi di queue offline
       console.warn("API Gagal, simpan secara offline:", err);
@@ -334,6 +427,7 @@ export default function KasirPOSPage() {
     setCart([]);
     setUangDibayar("");
     setNoWA("");
+    setMemberId("");
     setIsCheckout(false);
     if (!isOfflineSuccess) fetchProduk();
 
@@ -351,7 +445,7 @@ export default function KasirPOSPage() {
   });
 
   return (
-    <div className="flex h-screen bg-admin-background font-body-md text-admin-on-surface overflow-hidden relative">
+    <div className="flex flex-col h-[calc(100vh-6rem)] bg-admin-background font-body-md text-admin-on-surface overflow-hidden relative rounded-2xl border border-admin-outline-variant/20 shadow-sm">
       {/* TOAST NOTIFICATION */}
       <AnimatePresence>
         {toastMessage && (
@@ -366,10 +460,40 @@ export default function KasirPOSPage() {
         )}
       </AnimatePresence>
 
-      <main className="flex-1 flex overflow-hidden bg-admin-background w-full relative">
+      {/* Mobile / Tablet Segmented Tab Bar (Hidden on lg+) */}
+      <div className="lg:hidden flex items-center justify-between border-b border-admin-outline-variant/20 bg-admin-surface-container px-3 py-2 shrink-0">
+        <div className="flex rounded-xl bg-admin-surface-container-high p-1 w-full gap-1">
+          <button
+            type="button"
+            onClick={() => setMobileTab("katalog")}
+            className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+              mobileTab === "katalog"
+                ? "bg-admin-primary text-admin-on-primary shadow-sm"
+                : "text-admin-on-surface-variant hover:text-admin-on-surface"
+            }`}
+          >
+            <span className="material-symbols-outlined text-[16px]">storefront</span>
+            <span>Katalog ({filteredProduk.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab("keranjang")}
+            className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+              mobileTab === "keranjang"
+                ? "bg-admin-primary text-admin-on-primary shadow-sm"
+                : "text-admin-on-surface-variant hover:text-admin-on-surface"
+            }`}
+          >
+            <span className="material-symbols-outlined text-[16px]">shopping_cart</span>
+            <span>Keranjang ({cart.reduce((a, b) => a + b.quantity, 0)})</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="flex-1 flex overflow-hidden bg-admin-background w-full relative">
         {/* Offline Badge */}
         {(isOffline || pendingSyncCount > 0) && (
-          <div className="absolute top-4 right-[400px] z-50 flex items-center gap-3">
+          <div className="absolute top-4 right-4 lg:right-[400px] z-50 flex items-center gap-3">
             {pendingSyncCount > 0 && (
               <button
                 onClick={syncOfflineQueue}
@@ -392,7 +516,11 @@ export default function KasirPOSPage() {
         )}
 
         {/* Left Column: Product Browsing */}
-        <section className="flex-1 flex flex-col min-w-0 pr-6 pl-12 py-6">
+        <section
+          className={`flex-1 flex flex-col min-w-0 p-3 sm:p-5 lg:p-6 overflow-hidden relative ${
+            mobileTab === "katalog" ? "flex" : "hidden lg:flex"
+          }`}
+        >
           {/* Action Bar & Filters */}
           <div className="mb-6 flex flex-col gap-3">
             {/* Scan Input */}
@@ -499,10 +627,42 @@ export default function KasirPOSPage() {
               </div>
             )}
           </div>
+
+          {/* Floating Mobile Cart Bar when in Katalog and cart not empty */}
+          {cart.length > 0 && mobileTab === "katalog" && (
+            <div className="lg:hidden absolute bottom-3 left-3 right-3 z-30">
+              <button
+                type="button"
+                onClick={() => setMobileTab("keranjang")}
+                className="w-full h-12 rounded-xl bg-admin-primary text-admin-on-primary font-bold text-sm flex items-center justify-between px-4 shadow-xl active:scale-[0.99] transition-all"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[20px]">
+                    shopping_cart
+                  </span>
+                  <span>
+                    {cart.reduce((a, b) => a + b.quantity, 0)} Item di Keranjang
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-black text-sm">
+                    Rp {totalBelanja.toLocaleString("id-ID")}
+                  </span>
+                  <span className="material-symbols-outlined text-[18px]">
+                    arrow_forward
+                  </span>
+                </div>
+              </button>
+            </div>
+          )}
         </section>
 
         {/* Right Column: Current Order (Cart) */}
-        <aside className="w-[380px] bg-admin-surface-container-low border-l border-admin-outline-variant/30 flex flex-col flex-shrink-0 z-10 shadow-[-4px_0_24px_rgba(0,0,0,0.1)]">
+        <aside
+          className={`w-full lg:w-[380px] bg-admin-surface-container-low border-t lg:border-t-0 lg:border-l border-admin-outline-variant/30 flex flex-col flex-shrink-0 z-10 shadow-[-4px_0_24px_rgba(0,0,0,0.1)] ${
+            mobileTab === "keranjang" ? "flex" : "hidden lg:flex"
+          }`}
+        >
           {/* Order Header */}
           <div className="p-6 border-b border-admin-outline-variant/30 flex justify-between items-center bg-admin-surface-container">
             <div>
@@ -535,7 +695,7 @@ export default function KasirPOSPage() {
             ) : (
               cart.map((item) => (
                 <div
-                  key={item.id}
+                  key={`${item.id}-${item.variasi_id || 0}`}
                   className="bg-admin-surface-container-high rounded-lg p-3 flex flex-col gap-3 border border-transparent hover:border-admin-outline-variant/30 transition-colors group"
                 >
                   <div className="flex justify-between items-start">
@@ -543,6 +703,11 @@ export default function KasirPOSPage() {
                       <h4 className="text-sm text-admin-on-surface font-semibold leading-tight line-clamp-2">
                         {item.nama_produk}
                       </h4>
+                      {item.nama_variasi && (
+                        <span className="inline-block text-[10px] font-bold bg-admin-primary/10 text-admin-primary px-1.5 py-0.5 rounded mt-0.5">
+                          {item.nama_variasi}
+                        </span>
+                      )}
                       <div className="text-[11px] font-semibold text-admin-on-surface-variant mt-1">
                         Rp {item.harga.toLocaleString("id-ID")} / unit
                       </div>
@@ -555,7 +720,7 @@ export default function KasirPOSPage() {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-1 bg-admin-surface-container rounded-md p-0.5 border border-admin-outline-variant/30">
                       <button
-                        onClick={() => updateQuantity(item.id, -1)}
+                        onClick={() => updateQuantity(item.id, item.variasi_id || null, -1)}
                         className="w-7 h-7 flex items-center justify-center rounded text-admin-on-surface-variant hover:bg-admin-surface-container-highest hover:text-admin-on-surface transition-colors"
                       >
                         <Minus size={14} />
@@ -564,7 +729,7 @@ export default function KasirPOSPage() {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.id, 1)}
+                        onClick={() => updateQuantity(item.id, item.variasi_id || null, 1)}
                         disabled={item.quantity >= item.stok}
                         className={`w-7 h-7 flex items-center justify-center rounded text-admin-on-surface-variant transition-colors ${item.quantity >= item.stok ? "opacity-30 cursor-not-allowed" : "hover:bg-admin-surface-container-highest hover:text-admin-on-surface"}`}
                       >
@@ -572,7 +737,7 @@ export default function KasirPOSPage() {
                       </button>
                     </div>
                     <button
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(item.id, item.variasi_id || null)}
                       className="text-admin-error opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-2 hover:bg-admin-error-container rounded-md"
                     >
                       <Trash2 size={16} />
@@ -605,10 +770,23 @@ export default function KasirPOSPage() {
               </span>
             </div>
 
-            {/* Input WhatsApp Pelanggan */}
+            {/* Input Member ID & WhatsApp Pelanggan (Poin Otomatis + Struk WA) */}
             <div className="flex flex-col gap-2 mt-2">
+              <span className="text-xs font-bold text-admin-on-surface-variant">
+                ID Member AlfaPoin (Opsional)
+              </span>
+              <input
+                type="text"
+                value={memberId}
+                onChange={(e) => setMemberId(e.target.value.toUpperCase())}
+                placeholder="ALFA-0002-0192"
+                className="w-full bg-admin-background border-2 border-admin-outline-variant/30 rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-admin-on-surface focus:outline-none focus:border-admin-secondary-container transition-colors"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2 mt-1">
               <span className="text-sm font-bold text-admin-on-surface-variant">
-                Kirim Struk ke WA (Opsional)
+                No. WA Pelanggan / Kirim Struk (Opsional)
               </span>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-admin-outline">
@@ -686,7 +864,57 @@ export default function KasirPOSPage() {
             </div>
           </div>
         </aside>
-      </main>
+      </div>
+
+      {/* Modal Pilih Variasi Produk di Kasir */}
+      {variasiModalProduk && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-admin-surface-container-lowest rounded-2xl p-5 w-full max-w-sm border border-admin-outline-variant/40 shadow-2xl">
+            <h3 className="font-bold text-base text-admin-on-surface mb-1">
+              Pilih Varian: {variasiModalProduk.nama_produk}
+            </h3>
+            <p className="text-xs text-admin-on-surface-variant mb-4">
+              Pilih satuan yang dibeli pelanggan di kasir
+            </p>
+            <div className="flex flex-col gap-2">
+              {variasiModalProduk.variasi.map((v: any) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  disabled={Number(v.stok || 0) <= 0}
+                  onClick={() => {
+                    addItemWithVariation(variasiModalProduk, v);
+                    setVariasiModalProduk(null);
+                  }}
+                  className="w-full p-3 rounded-xl border border-admin-outline-variant/40 bg-admin-surface-container hover:border-admin-primary flex items-center justify-between text-left disabled:opacity-40"
+                >
+                  <div>
+                    <div className="font-bold text-sm text-admin-on-surface">
+                      {v.nama_variasi}
+                    </div>
+                    <div className="text-[11px] text-admin-on-surface-variant">
+                      Stok: {v.stok}
+                      {v.harga_grosir > 0 && v.min_grosir > 0
+                        ? ` • Grosir ${v.min_grosir}+ @ Rp ${Number(v.harga_grosir).toLocaleString("id-ID")}`
+                        : ""}
+                    </div>
+                  </div>
+                  <div className="font-extrabold text-sm text-admin-primary">
+                    Rp {Number(v.harga).toLocaleString("id-ID")}
+                  </div>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setVariasiModalProduk(null)}
+              className="mt-4 w-full py-2.5 rounded-xl bg-admin-surface-container-high text-admin-on-surface text-xs font-bold"
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
 
       <style
         dangerouslySetInnerHTML={{

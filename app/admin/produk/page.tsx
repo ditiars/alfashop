@@ -6,9 +6,11 @@ import ImageUpload from "@/components/ImageUpload";
 // DAFTAR KATEGORI
 const DAFTAR_KATEGORI = [
   "Beras & Sembako",
+  "Minyak & Dapur",
   "Minuman",
   "Makanan Ringan",
   "Mie & Instan",
+  "Sabun & Kebersihan",
   "Sabun & Deterjen",
   "Bumbu Dapur",
   "Lainnya",
@@ -64,6 +66,11 @@ export default function ManajemenProdukPage() {
   const [unitKardus, setUnitKardus] = useState(initialUnitKardus);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const searchParam = params.get("search") || params.get("q");
+    if (searchParam) {
+      setSearchQuery(searchParam);
+    }
     fetchProduk();
   }, []);
 
@@ -127,12 +134,13 @@ export default function ManajemenProdukPage() {
         }
       });
     } else {
-      // Fallback if no variasi but has base data
+      // Fallback if no variasi but has base data (gunakan harga_asli agar tidak menimpa dengan harga promo)
+      const baseHargaStr = String(produk.harga_asli ?? produk.harga ?? "0");
       const lowerSatuan = (produk.satuan || "").toLowerCase();
       if (lowerSatuan.includes("renteng")) {
         renteng = {
           active: true,
-          harga: produk.harga.toString(),
+          harga: baseHargaStr,
           stok: produk.stok?.toString() || "0",
           harga_grosir: "",
           min_grosir: "",
@@ -143,7 +151,7 @@ export default function ManajemenProdukPage() {
       ) {
         kardus = {
           active: true,
-          harga: produk.harga.toString(),
+          harga: baseHargaStr,
           stok: produk.stok?.toString() || "0",
           harga_grosir: "",
           min_grosir: "",
@@ -151,7 +159,7 @@ export default function ManajemenProdukPage() {
       } else {
         ecer = {
           active: true,
-          harga: produk.harga.toString(),
+          harga: baseHargaStr,
           stok: produk.stok?.toString() || "0",
         };
       }
@@ -327,13 +335,13 @@ export default function ManajemenProdukPage() {
   const handleToggleStatus = async (
     id: number,
     currentStatus: boolean,
-    produkUtuh: any,
+    _produkUtuh: any,
   ) => {
     try {
       const res = await fetch("/api/produk", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...produkUtuh, id, tersedia: !currentStatus }),
+        body: JSON.stringify({ id, toggleOnly: true, tersedia: !currentStatus }),
       });
       if (res.ok) {
         setProdukList(
@@ -345,6 +353,77 @@ export default function ManajemenProdukPage() {
     } catch (error) {
       console.error(error);
     }
+  };
+
+  const handleBulkToggleStatus = async () => {
+    if (selectedProduk.length === 0) return;
+    try {
+      const selectedItems = produkList.filter((p) =>
+        selectedProduk.includes(p.id),
+      );
+      // Jika ada yang belum aktif, aktifkan semua. Jika semua aktif, nonaktifkan.
+      const targetStatus = selectedItems.some((p) => !p.tersedia);
+
+      await Promise.all(
+        selectedItems.map((p) =>
+          fetch("/api/produk", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: p.id, toggleOnly: true, tersedia: targetStatus }),
+          }),
+        ),
+      );
+
+      setProdukList(
+        produkList.map((p) =>
+          selectedProduk.includes(p.id) ? { ...p, tersedia: targetStatus } : p,
+        ),
+      );
+      setSelectedProduk([]);
+    } catch (error) {
+      console.error("Gagal update status terpilih:", error);
+      alert("Gagal mengubah status produk terpilih.");
+    }
+  };
+
+  const handleExportCSV = () => {
+    if (filteredProduk.length === 0) {
+      alert("Tidak ada data produk untuk diekspor.");
+      return;
+    }
+    const headers = [
+      "ID / SKU",
+      "Nama Produk",
+      "Kategori",
+      "Harga (Rp)",
+      "Stok",
+      "Satuan",
+      "Status",
+      "Total Terjual",
+    ];
+    const rows = filteredProduk.map((p) => [
+      `"#PRD-${p.id.toString().padStart(4, "0")}"`,
+      `"${(p.nama_produk || "").replace(/"/g, '""')}"`,
+      `"${(p.kategori || "").replace(/"/g, '""')}"`,
+      p.harga || 0,
+      p.stok || 0,
+      `"${(p.satuan || "pcs").replace(/"/g, '""')}"`,
+      p.tersedia ? "Tersedia" : "Kosong / Nonaktif",
+      p.terjual || 0,
+    ]);
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute(
+      "download",
+      `katalog_sembako_alfashop_${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleCancel = () => {
@@ -461,7 +540,10 @@ export default function ManajemenProdukPage() {
             </span>
           </div>
         </div>
-        <button className="border border-admin-outline-variant/50 text-admin-primary-container hover:bg-admin-surface-container transition-colors text-sm font-medium px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 w-full lg:w-auto">
+        <button
+          onClick={handleExportCSV}
+          className="border border-admin-outline-variant/50 text-admin-primary-container hover:bg-admin-surface-container transition-colors text-sm font-medium px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 w-full lg:w-auto"
+        >
           <span className="material-symbols-outlined text-[20px]">
             download
           </span>
@@ -736,7 +818,10 @@ export default function ManajemenProdukPage() {
           <span className="material-symbols-outlined text-[18px]">delete</span>
           Hapus Terpilih
         </button>
-        <button className="text-admin-primary-container hover:bg-admin-primary-container/10 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+        <button
+          onClick={handleBulkToggleStatus}
+          className="text-admin-primary-container hover:bg-admin-primary-container/10 text-sm font-medium px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5"
+        >
           <span className="material-symbols-outlined text-[18px]">rule</span>
           Ubah Status
         </button>
@@ -985,6 +1070,45 @@ export default function ManajemenProdukPage() {
                                 }
                                 className="w-full bg-admin-surface-container-lowest text-admin-on-surface border border-admin-outline-variant/50 rounded-lg px-3 py-2 text-xs focus:border-admin-primary outline-none"
                                 placeholder="0"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium text-admin-tertiary mb-1">
+                                Harga Grosir (Opsional)
+                              </label>
+                              <div className="relative">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-admin-on-surface-variant text-xs">
+                                  Rp
+                                </span>
+                                <input
+                                  type="number"
+                                  value={unitRenteng.harga_grosir}
+                                  onChange={(e) =>
+                                    setUnitRenteng({
+                                      ...unitRenteng,
+                                      harga_grosir: e.target.value,
+                                    })
+                                  }
+                                  className="w-full bg-admin-surface-container-lowest text-admin-on-surface border border-admin-outline-variant/50 rounded-lg pl-8 pr-3 py-2 text-xs focus:border-admin-primary outline-none"
+                                  placeholder="0"
+                                />
+                              </div>
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium text-admin-tertiary mb-1">
+                                Min. Beli Grosir
+                              </label>
+                              <input
+                                type="number"
+                                value={unitRenteng.min_grosir}
+                                onChange={(e) =>
+                                  setUnitRenteng({
+                                    ...unitRenteng,
+                                    min_grosir: e.target.value,
+                                  })
+                                }
+                                className="w-full bg-admin-surface-container-lowest text-admin-on-surface border border-admin-outline-variant/50 rounded-lg px-3 py-2 text-xs focus:border-admin-primary outline-none"
+                                placeholder="cth: 3"
                               />
                             </div>
                           </div>

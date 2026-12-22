@@ -1,35 +1,56 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
+import { requireAuth, isSameWhatsApp } from "@/lib/auth";
+import { ensureSchema } from "@/lib/schema";
+import { restoreOrderResourcesOnCancel } from "@/lib/order-helpers";
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireAuth();
+    if (auth.error) return auth.error;
+
+    await ensureSchema();
     const { pesananId, wa } = await request.json();
 
-    if (!pesananId || !wa) {
+    if (!pesananId) {
       return NextResponse.json(
-        { success: false, message: "Data tidak lengkap" },
+        { success: false, message: "ID pesanan tidak lengkap" },
         { status: 400 },
       );
     }
 
-    // 1. Verifikasi pesanan milik pengguna tersebut dan statusnya Menunggu
     const orders: any = await query(
-      "SELECT id, status FROM pesanan WHERE id = ? AND whatsapp = ?",
-      [pesananId, wa],
+      "SELECT id, user_id, whatsapp, status, kode_voucher FROM pesanan WHERE id = ? LIMIT 1",
+      [pesananId],
     );
 
     if (orders.length === 0) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Pesanan tidak ditemukan atau Anda tidak berhak membatalkannya",
+          message: "Pesanan tidak ditemukan",
         },
         { status: 404 },
       );
     }
 
-    if (orders[0].status !== "Menunggu") {
+    const order = orders[0];
+    const isOwner =
+      auth.user.role === "admin" ||
+      (order.user_id && Number(order.user_id) === auth.user.id) ||
+      isSameWhatsApp(order.whatsapp, auth.user.whatsapp || wa);
+
+    if (!isOwner) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Anda tidak berhak membatalkan pesanan ini",
+        },
+        { status: 403 },
+      );
+    }
+
+    if ((order.status || "").trim() !== "Menunggu") {
       return NextResponse.json(
         {
           success: false,
@@ -39,27 +60,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Ubah status menjadi Dibatalkan
     await query("UPDATE pesanan SET status = ? WHERE id = ?", [
       "Dibatalkan",
       pesananId,
     ]);
 
-    // 3. Kembalikan stok produk
-    const items: any = await query(
-      "SELECT produk_id, jumlah FROM detail_pesanan WHERE pesanan_id = ?",
-      [pesananId],
-    );
-    for (const item of items) {
-      await query(
-        "UPDATE produk SET stok = stok + ?, tersedia = 1 WHERE id = ?",
-        [item.jumlah, item.produk_id],
-      );
-    }
+    await restoreOrderResourcesOnCancel(Number(pesananId), order.kode_voucher);
 
     return NextResponse.json({
       success: true,
-      message: "Pesanan berhasil dibatalkan dan stok dikembalikan",
+      message: "Pesanan berhasil dibatalkan, stok & voucher telah dikembalikan",
     });
   } catch (error: any) {
     console.error("Gagal batalkan pesanan:", error);

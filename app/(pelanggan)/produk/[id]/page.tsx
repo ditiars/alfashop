@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function DetailProdukPage() {
   const params = useParams();
@@ -8,310 +9,674 @@ export default function DetailProdukPage() {
 
   const [produk, setProduk] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isTokoBuka, setIsTokoBuka] = useState(true);
   const [qty, setQty] = useState(1);
   const [selectedVariasi, setSelectedVariasi] = useState<any>(null);
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [toastMsg, setToastMsg] = useState("");
+
+  const syncStatus = () => {
+    fetch(`/api/status-toko?t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((statusData) => {
+        const openStatus =
+          statusData?.isOpen !== undefined
+            ? Boolean(statusData.isOpen)
+            : statusData?.is_open !== undefined
+            ? Boolean(statusData.is_open)
+            : true;
+        setIsTokoBuka(openStatus);
+        localStorage.setItem("alfashop_store_open", openStatus ? "1" : "0");
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
-    fetch(`/api/produk/${params.id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setProduk(data);
-        if (data && data.variasi && data.variasi.length > 0) {
-          // Pilih variasi pertama secara default
-          setSelectedVariasi(data.variasi[0]);
+    if (!params.id) return;
+
+    const cached = localStorage.getItem("alfashop_store_open");
+    if (cached !== null) {
+      setIsTokoBuka(cached !== "0");
+    }
+
+    fetch(`/api/produk/${params.id}?t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((prodData) => {
+        setProduk(prodData);
+        if (prodData && prodData.variasi && prodData.variasi.length > 0) {
+          setSelectedVariasi(prodData.variasi[0]);
         }
         setIsLoading(false);
       })
       .catch((err) => {
-        console.error("Gagal load detail:", err);
+        console.error("Gagal load detail produk:", err);
         setIsLoading(false);
       });
+
+    syncStatus();
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "alfashop_store_open" && e.newValue !== null) {
+        setIsTokoBuka(e.newValue !== "0");
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel("alfashop_sync_channel");
+      bc.onmessage = (msg) => {
+        if (msg.data?.type === "STORE_STATUS") {
+          setIsTokoBuka(Boolean(msg.data.isOpen));
+        }
+      };
+    } catch {}
+
+    const interval = setInterval(syncStatus, 2500);
+    window.addEventListener("focus", syncStatus);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", syncStatus);
+      if (bc) bc.close();
+    };
   }, [params.id]);
 
-  // Kalkulasi harga saat ini
-  let currentHarga = produk?.harga || 0;
-  let currentStok = produk?.stok || 0;
+  if (isLoading) {
+    return (
+      <div className="bg-surface min-h-screen flex items-center justify-center font-sans">
+        <span className="material-symbols-outlined animate-spin text-[44px] text-primary-container">
+          progress_activity
+        </span>
+      </div>
+    );
+  }
+
+  if (!produk || produk.error) {
+    return (
+      <div className="bg-surface min-h-screen flex flex-col items-center justify-center p-6 text-center">
+        <span className="material-symbols-outlined text-[48px] text-error mb-2">
+          sentiment_dissatisfied
+        </span>
+        <h2 className="text-headline-md font-bold text-on-surface">
+          Produk Tidak Ditemukan
+        </h2>
+        <p className="text-body-sm text-on-surface-variant mt-1 mb-4">
+          Produk yang Anda cari mungkin telah dihapus atau tidak tersedia.
+        </p>
+        <Link
+          href="/beranda"
+          className="px-6 py-2.5 rounded-xl bg-primary-container text-on-primary text-label-md font-bold"
+        >
+          Kembali ke Beranda
+        </Link>
+      </div>
+    );
+  }
+
+  // Kalkulasi harga, flash sale & grosir
+  const promoNominal =
+    produk.is_promo && Number(produk.promo_nominal) > 0
+      ? Number(produk.promo_nominal)
+      : 0;
+  let hargaAsliDisplay = Number(produk.harga_asli || produk.harga || 0);
+  let baseHarga = Number(produk.harga || 0);
+  let rawHargaGrosir = Number(produk.harga_grosir || 0);
+  let minGrosir = Number(produk.min_grosir || 0);
+  let stokSekarang = Number(produk.stok || 0);
 
   if (selectedVariasi) {
-    currentStok = selectedVariasi.stok;
-    // Cek harga grosir
-    if (
-      selectedVariasi.harga_grosir &&
-      selectedVariasi.min_grosir &&
-      qty >= selectedVariasi.min_grosir
-    ) {
-      currentHarga = selectedVariasi.harga_grosir;
+    hargaAsliDisplay = Number(selectedVariasi.harga || 0);
+    baseHarga = Math.max(0, hargaAsliDisplay - promoNominal);
+    stokSekarang = Number(selectedVariasi.stok || 0);
+    if (selectedVariasi.harga_grosir && selectedVariasi.min_grosir) {
+      rawHargaGrosir = Number(selectedVariasi.harga_grosir);
+      minGrosir = Number(selectedVariasi.min_grosir);
     } else {
-      currentHarga = selectedVariasi.harga;
+      rawHargaGrosir = 0;
+      minGrosir = 0;
     }
   }
 
-  if (isLoading)
-    return (
-      <div className="flex justify-center items-center h-screen bg-slate-50 max-w-md mx-auto">
-        <p className="text-emerald-600 font-bold animate-pulse">
-          Memuat Detail Produk...
-        </p>
-      </div>
+  const hargaGrosir = rawHargaGrosir > 0 ? Math.max(0, rawHargaGrosir - promoNominal) : 0;
+  const adaGrosir = hargaGrosir > 0 && minGrosir > 0;
+  const isGrosirActive = adaGrosir && qty >= minGrosir;
+  const hargaSatuan = isGrosirActive ? hargaGrosir : baseHarga;
+  const isDiscounted = isGrosirActive || (promoNominal > 0 && hargaAsliDisplay > hargaSatuan);
+  const strikePrice = isGrosirActive ? baseHarga : hargaAsliDisplay;
+  const totalBiaya = hargaSatuan * qty;
+  const totalHemat = isGrosirActive ? (baseHarga - hargaGrosir) * qty : 0;
+  const estimasiPoin = Math.floor(totalBiaya / 10000);
+
+  const handleAddToCart = (langsungBeli = false) => {
+    if (!isTokoBuka) {
+      alert("Mohon maaf, toko AlfaShop saat ini sedang TUTUP sementara. Pembelian produk belum dapat diproses.");
+      return;
+    }
+
+    if (stokSekarang <= 0) {
+      alert("Maaf, stok produk ini habis!");
+      return;
+    }
+
+    const itemToCart: any = {
+      id: produk.id,
+      nama_produk: produk.nama_produk,
+      gambar: produk.gambar_url || produk.gambar || "",
+      gambar_url: produk.gambar_url || produk.gambar || "",
+      harga: hargaSatuan,
+      harga_asli: baseHarga,
+      harga_grosir: rawHargaGrosir,
+      min_grosir: minGrosir,
+      promo_nominal: promoNominal,
+      stok: stokSekarang,
+      qty: qty,
+    };
+
+    if (selectedVariasi) {
+      itemToCart.variasi_id = selectedVariasi.id;
+      itemToCart.nama_variasi = selectedVariasi.nama_variasi;
+    }
+
+    const keranjangLama = JSON.parse(localStorage.getItem("keranjang") || "[]");
+    const idx = keranjangLama.findIndex(
+      (i: any) =>
+        i.id === itemToCart.id && i.variasi_id === itemToCart.variasi_id,
     );
 
-  if (!produk || produk.error)
-    return (
-      <div className="flex flex-col justify-center items-center h-screen bg-slate-50 p-10 text-center max-w-md mx-auto">
-        <p className="text-slate-500 font-bold mb-4">
-          Waduh, produk tidak ditemukan di database!
-        </p>
-        <button
-          onClick={() => router.back()}
-          className="text-emerald-600 font-bold border-b border-emerald-600 pb-1"
-        >
-          Kembali ke Katalog
-        </button>
-      </div>
-    );
+    if (idx !== -1) {
+      if (keranjangLama[idx].qty + qty > stokSekarang) {
+        alert(`Stok hanya tersisa ${stokSekarang}!`);
+        return;
+      }
+      keranjangLama[idx].qty += qty;
+      const newQty = keranjangLama[idx].qty;
+      if (adaGrosir && newQty >= minGrosir) {
+        keranjangLama[idx].harga = hargaGrosir;
+      }
+    } else {
+      keranjangLama.push(itemToCart);
+    }
+
+    localStorage.setItem("keranjang", JSON.stringify(keranjangLama));
+    window.dispatchEvent(new Event("storage"));
+
+    if (langsungBeli) {
+      router.push("/checkout");
+    } else {
+      setToastMsg(`${produk.nama_produk} berhasil ditambahkan!`);
+      setTimeout(() => setToastMsg(""), 3000);
+    }
+  };
 
   return (
-    // Tambahkan max-w-md mx-auto agar background utamanya ikut ke tengah
-    <div className="bg-slate-50 text-slate-800 min-h-screen relative z-[60] font-sans max-w-md mx-auto shadow-2xl">
-      <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet"
-      />
+    <div className="flex flex-col w-full pb-28 font-sans">
+      {/* Toast Alert */}
+      {toastMsg && (
+        <div className="fixed top-4 left-4 right-4 z-50 max-w-sm mx-auto flex items-center gap-2 p-3.5 rounded-2xl shadow-xl bg-surface-container-lowest border border-surface-container-high animate-in fade-in">
+          <span className="material-symbols-outlined text-[20px] text-secondary">
+            check_circle
+          </span>
+          <span className="text-body-sm font-semibold text-on-surface">
+            {toastMsg}
+          </span>
+        </div>
+      )}
 
-      {/* Top App Bar (Glassmorphism) */}
-      <header className="bg-white/60 backdrop-blur-md fixed top-0 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between px-6 py-4 w-full max-w-md border-b border-white/40 shadow-sm">
-        <button
-          onClick={() => router.back()}
-          className="text-emerald-700 bg-white p-2 rounded-full active:scale-90 transition-transform shadow-sm"
-        >
-          <span className="material-symbols-outlined">arrow_back</span>
-        </button>
-        <h1 className="text-lg font-bold tracking-tight text-slate-800">
-          Detail Produk
-        </h1>
-        <button className="text-emerald-700 bg-white p-2 rounded-full active:scale-90 transition-transform shadow-sm">
-          <span className="material-symbols-outlined">favorite_border</span>
-        </button>
-      </header>
+      <div className="md:grid md:grid-cols-12 md:gap-6 items-start space-y-4 md:space-y-0">
+        {/* LEFT COLUMN: Visuals, Delivery, Specs */}
+        <div className="md:col-span-6 space-y-4">
+          {/* 1. Image Showcase */}
+          <div className="relative w-full rounded-3xl bg-surface-container-lowest shadow-sm p-4 flex flex-col gap-3 border border-surface-container-high/60">
+            <div className="absolute top-5 right-5 z-10 flex items-center gap-2">
+              <button
+                onClick={async () => {
+                  if (navigator.share) {
+                    try {
+                      await navigator.share({
+                        title: produk.nama_produk,
+                        url: window.location.href,
+                      });
+                    } catch (err: any) {
+                      // AbortError terjadi jika pengguna membatalkan dialog share (normal)
+                      if (err?.name !== "AbortError") {
+                        try {
+                          await navigator.clipboard.writeText(window.location.href);
+                          alert("Tautan produk berhasil disalin!");
+                        } catch (clipErr) {
+                          console.error("Gagal menyalin tautan:", clipErr);
+                        }
+                      }
+                    }
+                  } else {
+                    try {
+                      await navigator.clipboard.writeText(window.location.href);
+                      alert("Tautan produk berhasil disalin!");
+                    } catch (clipErr) {
+                      console.error("Gagal menyalin tautan:", clipErr);
+                    }
+                  }
+                }}
+                aria-label="Bagikan Produk"
+                className="w-9 h-9 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center text-on-surface shadow-sm active:scale-95 transition-transform hover:bg-surface-container"
+              >
+                <span className="material-symbols-outlined text-[19px]">share</span>
+              </button>
+              <button
+                onClick={() => setIsFavorited(!isFavorited)}
+                aria-label="Simpan Favorit"
+                className={`w-9 h-9 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-sm active:scale-95 transition-transform hover:bg-surface-container ${
+                  isFavorited ? "text-primary-container" : "text-on-surface-variant"
+                }`}
+              >
+                <span
+                  className="material-symbols-outlined text-[20px]"
+                  style={isFavorited ? { fontVariationSettings: "'FILL' 1" } : {}}
+                >
+                  favorite
+                </span>
+              </button>
+            </div>
 
-      <main className="pb-32 pt-16">
-        {/* Gambar Produk */}
-        <div className="relative w-full h-[380px] bg-white overflow-hidden flex justify-center items-center border-b border-rose-50">
-          {produk.gambar_url ? (
-            <img
-              alt={produk.nama_produk}
-              className="w-full h-full object-cover"
-              src={produk.gambar_url}
-            />
-          ) : (
-            <div className="flex flex-col items-center text-rose-200">
-              <span className="material-symbols-outlined text-8xl">
-                inventory_2
+            {/* Product Visual Canvas */}
+            <div className="relative w-full aspect-square rounded-2xl bg-gradient-to-b from-surface-container-low to-surface-container flex items-center justify-center overflow-hidden">
+              <img
+                src={produk.gambar_url || produk.gambar || "/sembako.png"}
+                alt={produk.nama_produk}
+                className="w-full h-full object-contain p-6 drop-shadow-md transition-all duration-300 hover:scale-105"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (!target.src.includes("sembako.png")) {
+                    target.src = "/sembako.png";
+                  }
+                }}
+              />
+              {/* Tag Badges */}
+              <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5 z-10">
+                <span className="bg-primary-container text-on-primary text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                  <span
+                    className="material-symbols-outlined text-[12px]"
+                    style={{ fontVariationSettings: "'FILL' 1" }}
+                  >
+                    verified
+                  </span>
+                  Distributor Resmi
+                </span>
+                <span
+                  className={`text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm ${
+                    stokSekarang > 0
+                      ? "bg-secondary text-on-secondary"
+                      : "bg-error text-on-error"
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-surface-container-lowest animate-pulse"></span>
+                  {stokSekarang > 0
+                    ? `Ready ${stokSekarang} Pcs`
+                    : "Stok Habis"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Estimasi Pengiriman */}
+          <div className="p-4 sm:p-5 bg-surface-container-lowest rounded-2xl border border-surface-container-high/60 shadow-sm flex flex-col gap-2.5">
+            <h3 className="text-xs sm:text-sm font-bold text-on-surface flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[18px] text-primary-container">
+                local_shipping
               </span>
-              <p className="text-xs font-bold mt-2">Belum ada foto</p>
+              Metode &amp; Estimasi Pengiriman
+            </h3>
+            <div className="flex flex-col gap-2 text-xs">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-surface-container-low">
+                <span className="material-symbols-outlined text-secondary text-[20px] mt-0.5">
+                  moped
+                </span>
+                <div className="flex-1">
+                  <div className="font-bold text-on-surface">
+                    Kurir Kilat AlfaShop
+                  </div>
+                  <div className="text-[11px] text-on-surface-variant">
+                    Estimasi sampai 30 - 45 menit ke alamat Anda.
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-surface-container-low">
+                <span className="material-symbols-outlined text-tertiary text-[20px] mt-0.5">
+                  storefront
+                </span>
+                <div className="flex-1">
+                  <div className="font-bold text-on-surface">
+                    Ambil di Toko AlfaShop
+                  </div>
+                  <div className="text-[11px] text-on-surface-variant">
+                    Gratis biaya penanganan, ambil saat pesanan siap.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Komponen Paket Bundling (Jika Produk adalah Bundling) */}
+          {produk.is_bundle && produk.bundle_items && produk.bundle_items.length > 0 && (
+            <div className="p-4 sm:p-5 bg-purple-50/70 border border-purple-200/80 rounded-2xl shadow-sm flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs sm:text-sm font-black text-purple-900 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[20px] text-purple-700">
+                    package_2
+                  </span>
+                  Isi Produk Paket Bundling Ini ({produk.bundle_items.length} Barang):
+                </h3>
+                <span className="text-[10px] font-black uppercase tracking-wider bg-purple-600 text-white px-2 py-0.5 rounded-full shadow-xs">
+                  Hemat Paket
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-2">
+                {produk.bundle_items.map((subItem: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-purple-100 shadow-xs"
+                  >
+                    <img
+                      src={subItem.gambar_url || "/sembako.png"}
+                      alt={subItem.nama_produk}
+                      className="w-10 h-10 rounded-lg object-cover bg-gray-50 shrink-0"
+                      onError={(e) => {
+                        const t = e.currentTarget;
+                        if (!t.src.includes("sembako.png")) t.src = "/sembako.png";
+                      }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-bold text-gray-900 truncate">
+                        {subItem.nama_produk}
+                      </div>
+                      <div className="text-[10px] text-gray-500">
+                        {subItem.satuan ? `Satuan: ${subItem.satuan}` : "Kualitas Terbaik"}
+                      </div>
+                    </div>
+                    <span className="text-xs font-black text-purple-700 bg-purple-100 px-2.5 py-1 rounded-lg shrink-0">
+                      x{subItem.jumlah || 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#fef7ff]/60 to-transparent"></div>
-        </div>
 
-        {/* Konten Detail */}
-        <div className="px-6 -mt-8 relative z-10">
-          <div className="bg-white/80 backdrop-blur-sm p-6 rounded-t-[32px] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] border border-white/50 relative z-10">
-            <div className="flex flex-col gap-1 mb-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-black text-white bg-emerald-500 px-3 py-1 rounded-full w-max uppercase tracking-widest shadow-sm">
-                  {produk.kategori || "Sembako"}
-                </span>
-                {produk.is_promo && !selectedVariasi && (
-                  <span className="text-[10px] font-black text-white bg-rose-600 px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[13px]">sell</span>
-                    Hemat Rp {produk.promo_nominal?.toLocaleString("id-ID")}
-                  </span>
-                )}
+          {/* Deskripsi & Spesifikasi Produk */}
+          <div className="p-4 sm:p-5 bg-surface-container-lowest rounded-2xl border border-surface-container-high/60 shadow-sm flex flex-col gap-2">
+            <h3 className="text-xs sm:text-sm font-bold text-on-surface">
+              Deskripsi &amp; Spesifikasi Produk
+            </h3>
+            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+              {produk.deskripsi ||
+                "Produk sembako kualitas pilihan terjamin dari AlfaShop. Dikemas rapi dengan garansi keaslian 100% langsung dari pabrik."}
+            </p>
+            <div className="mt-2 pt-2 border-t border-surface-container-high/60 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-on-surface-variant">Kondisi:</span>{" "}
+                <strong className="text-on-surface">Baru / Tersegel</strong>
               </div>
-              <h2 className="text-2xl font-bold text-slate-800 mt-2 leading-tight">
-                {produk.nama_produk}
-              </h2>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl font-black text-emerald-600">
-                  Rp {currentHarga.toLocaleString("id-ID")}
-                </span>
-                {produk.is_promo && !selectedVariasi && (
-                  <span className="text-sm font-bold text-slate-400 line-through">
-                    Rp {produk.harga_asli?.toLocaleString("id-ID")}
-                  </span>
-                )}
-                <span className="text-sm font-bold text-slate-400">
-                  /
-                  {selectedVariasi
-                    ? selectedVariasi.nama_variasi
-                    : produk.satuan}
-                </span>
-              </div>
-              {selectedVariasi?.harga_grosir && selectedVariasi?.min_grosir && (
-                <div className="text-xs font-semibold text-amber-500 mt-1">
-                  Beli {selectedVariasi.min_grosir}+ dapat harga grosir Rp{" "}
-                  {selectedVariasi.harga_grosir.toLocaleString("id-ID")}
-                </div>
-              )}
-            </div>
-
-            {/* Pilihan Variasi */}
-            {produk.variasi && produk.variasi.length > 0 && (
-              <div className="mb-6">
-                <h3 className="text-sm font-bold text-slate-800 mb-3">
-                  Pilih Satuan <span className="text-red-500">*</span>
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {produk.variasi.map((v: any) => (
-                    <button
-                      key={v.id}
-                      onClick={() => {
-                        setSelectedVariasi(v);
-                        setQty(1); // Reset qty saat ganti variasi
-                      }}
-                      className={`px-4 py-2 rounded-xl text-sm font-bold border-2 transition-all active:scale-95 ${
-                        selectedVariasi?.id === v.id
-                          ? "border-emerald-500 bg-emerald-50 text-emerald-700"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-emerald-200"
-                      }`}
-                    >
-                      {v.nama_variasi}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Deskripsi */}
-            <div className="bg-emerald-50/50 p-5 rounded-2xl border border-emerald-100/50 mb-6">
-              <h3 className="text-sm font-bold text-emerald-900 mb-2">
-                Tentang Produk
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed font-medium">
-                {produk.deskripsi ||
-                  "Barang berkualitas pilihan Alfashop. Cocok untuk memenuhi kebutuhan harian Anda dengan harga terjangkau."}
-              </p>
-            </div>
-
-            {/* Info Tambahan */}
-            <div className="space-y-4 mb-8">
-              <div className="flex justify-between items-center pb-3 border-b border-dashed border-slate-200">
-                <span className="text-sm font-semibold text-slate-500">
-                  Stok Tersedia
-                </span>
-                <span className="text-sm font-bold text-emerald-600 bg-emerald-100 px-3 py-1 rounded-lg">
-                  {currentStok}
-                </span>
-              </div>
-              <div className="flex justify-between items-center pb-3 border-b border-dashed border-slate-200">
-                <span className="text-sm font-semibold text-slate-500">
-                  Metode Bayar
-                </span>
-                <span className="text-sm font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">
-                  Tunai / Kasir
-                </span>
-              </div>
-            </div>
-
-            {/* Jumlah Beli */}
-            <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-              <span className="text-sm font-bold text-slate-700">
-                Jumlah Pesanan
-              </span>
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setQty(Math.max(1, qty - 1))}
-                  disabled={qty <= 1}
-                  className="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center font-bold text-lg active:scale-95 transition-all shadow-sm disabled:opacity-50"
-                >
-                  -
-                </button>
-                <span className="text-lg font-bold w-6 text-center text-slate-800">
-                  {qty}
-                </span>
-                <button
-                  onClick={() => setQty(Math.min(currentStok, qty + 1))}
-                  disabled={qty >= currentStok}
-                  className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-lg active:scale-95 transition-all shadow-md shadow-emerald-500/30 disabled:opacity-50 disabled:bg-slate-300 disabled:shadow-none"
-                >
-                  +
-                </button>
+              <div>
+                <span className="text-on-surface-variant">Stok Tersedia:</span>{" "}
+                <strong className="text-on-surface">{stokSekarang} Pcs</strong>
               </div>
             </div>
           </div>
         </div>
-      </main>
 
-      {/* Bar Bawah (Glassmorphism) */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-[70] bg-white/70 backdrop-blur-xl px-6 pb-6 pt-4 border-t border-white/50 shadow-[0_-20px_40px_rgba(0,0,0,0.05)] rounded-t-[2.5rem]">
-        <div className="flex gap-3">
-          <button
-            onClick={() => window.open("https://wa.me/6281234567890", "_blank")}
-            className="p-4 bg-white border border-slate-200 text-emerald-600 rounded-2xl active:scale-95 transition-transform flex items-center justify-center shadow-sm hover:bg-slate-50"
-          >
-            <span className="material-symbols-outlined">chat_bubble</span>
-          </button>
-          <button
-            onClick={() => {
-              if (currentStok <= 0) return;
-              if (
-                produk.variasi &&
-                produk.variasi.length > 0 &&
-                !selectedVariasi
-              ) {
-                alert("Pilih satuan terlebih dahulu!");
-                return;
-              }
+        {/* RIGHT COLUMN: Info, Pricing, Wholesale, Buy CTAs */}
+        <div className="md:col-span-6 space-y-4">
+          {/* Title & Basic Price Card */}
+          <div className="p-4 sm:p-5 bg-surface-container-lowest rounded-2xl border border-surface-container-high/60 shadow-sm flex flex-col gap-2">
+            <span className="text-xs text-on-surface-variant font-medium">
+              Kategori: {produk.kategori || "Sembako"}
+            </span>
+            <h1 className="text-lg sm:text-xl font-bold text-on-surface leading-snug">
+              {produk.nama_produk}
+            </h1>
 
-              const keranjangLama = JSON.parse(
-                localStorage.getItem("keranjang") || "[]",
-              );
+            {/* Pricing Row */}
+            <div className="flex items-baseline gap-2 flex-wrap mt-1">
+              <span className="text-2xl sm:text-3xl font-extrabold text-primary-container">
+                Rp {hargaSatuan.toLocaleString("id-ID")}
+              </span>
+              {isDiscounted && (
+                <span className="text-sm text-on-surface-variant line-through">
+                  Rp {strikePrice.toLocaleString("id-ID")}
+                </span>
+              )}
+              {promoNominal > 0 && (
+                <span className="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-xs">
+                  Flash Sale -Rp {promoNominal.toLocaleString("id-ID")}
+                </span>
+              )}
+              <span className="text-xs text-on-surface-variant font-medium">
+                / pcs
+              </span>
+            </div>
 
-              // Kunci pencarian keranjang: id produk dan id variasi (jika ada)
-              const cartItemId = selectedVariasi
-                ? `${produk.id}-${selectedVariasi.id}`
-                : produk.id;
-              const indexBarang = keranjangLama.findIndex(
-                (i: any) => i.cartItemId === cartItemId,
-              );
+            {/* Point badge */}
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-tertiary bg-tertiary-fixed/30 px-3 py-1.5 rounded-xl w-max mt-1">
+              <span
+                className="material-symbols-outlined text-[15px]"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                stars
+              </span>
+              Dapatkan +{estimasiPoin} AlfaPoin untuk pembelian ini
+            </div>
+          </div>
 
-              if (indexBarang !== -1) {
-                if (keranjangLama[indexBarang].qty + qty > currentStok) {
-                  alert(
-                    `Maaf, stok ${selectedVariasi ? selectedVariasi.nama_variasi : ""} hanya tersisa ${currentStok}`,
+          {/* Variasi Produk (Jika Ada) */}
+          {produk.variasi && produk.variasi.length > 0 && (
+            <div className="p-4 sm:p-5 bg-surface-container-lowest rounded-2xl border border-surface-container-high/60 shadow-sm flex flex-col gap-2.5">
+              <label className="text-xs sm:text-sm font-bold text-on-surface">
+                Pilih Varian Produk
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {produk.variasi.map((v: any) => {
+                  const isSelected = selectedVariasi?.id === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      onClick={() => setSelectedVariasi(v)}
+                      className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm border transition-all ${
+                        isSelected
+                          ? "bg-primary-container text-on-primary border-primary-container font-bold shadow-sm"
+                          : "bg-surface-container-low text-on-surface border-surface-container-high hover:bg-surface-container"
+                      }`}
+                    >
+                      {v.nama_variasi} - Rp {Number(v.harga).toLocaleString("id-ID")}
+                    </button>
                   );
-                  return;
-                }
-                keranjangLama[indexBarang].qty += qty;
-                keranjangLama[indexBarang].harga = currentHarga; // Update harga jika berubah jadi grosir
-              } else {
-                keranjangLama.push({
-                  ...produk,
-                  cartItemId,
-                  qty,
-                  harga: currentHarga, // Harga akhir setelah grosir
-                  satuan: selectedVariasi
-                    ? selectedVariasi.nama_variasi
-                    : produk.satuan,
-                  stok: currentStok, // Stok patokan checkout
-                });
-              }
+                })}
+              </div>
+            </div>
+          )}
 
-              localStorage.setItem("keranjang", JSON.stringify(keranjangLama));
-              window.dispatchEvent(new Event("storage"));
-              router.push("/checkout"); // Atau bisa diganti router.push('/keranjang') jika ada
-            }}
-            disabled={currentStok <= 0}
-            className={`flex-1 font-bold text-[15px] py-4 rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-2 ${
-              currentStok > 0
-                ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-600"
-                : "bg-slate-300 text-slate-500 cursor-not-allowed shadow-none"
-            }`}
-          >
-            <span className="material-symbols-outlined">shopping_basket</span>
-            {currentStok > 0 ? "Masuk Keranjang" : "Stok Habis"}
-          </button>
+          {/* Kalkulator Grosir Interaktif */}
+          {adaGrosir && (
+            <div className="p-4 sm:p-5 bg-gradient-to-br from-surface-container-low via-surface-container-low to-secondary-container/20 rounded-2xl border border-secondary/20 shadow-sm flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-secondary text-[22px]">
+                    calculate
+                  </span>
+                  <h3 className="text-sm sm:text-base font-bold text-on-surface">
+                    Kalkulator Grosir
+                  </h3>
+                </div>
+                <span className="text-[11px] font-bold text-secondary bg-secondary-container px-2.5 py-0.5 rounded-full">
+                  Hemat Kuantiti
+                </span>
+              </div>
+
+              {/* Tier Cards */}
+              <div className="grid grid-cols-2 gap-2.5">
+                {/* Eceran Tier */}
+                <div
+                  className={`p-3 rounded-xl border flex flex-col justify-between transition-all ${
+                    !isGrosirActive
+                      ? "bg-surface-container-lowest border-primary-container shadow-sm"
+                      : "bg-surface-container-lowest/60 border-surface-container-high"
+                  }`}
+                >
+                  <div>
+                    <span className="text-[11px] font-bold text-on-surface-variant">
+                      Eceran (1 - {minGrosir - 1} Pcs)
+                    </span>
+                    <div className="text-sm sm:text-base font-extrabold text-on-surface mt-1">
+                      Rp {baseHarga.toLocaleString("id-ID")}
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-on-surface-variant mt-2">
+                    Harga Reguler
+                  </span>
+                </div>
+
+                {/* Grosir Tier */}
+                <div
+                  className={`p-3 rounded-xl border flex flex-col justify-between transition-all ${
+                    isGrosirActive
+                      ? "bg-secondary-container/30 border-secondary shadow-sm"
+                      : "bg-surface-container-lowest/60 border-surface-container-high"
+                  }`}
+                >
+                  <div>
+                    <span className="text-[11px] font-bold text-secondary">
+                      Grosir ({minGrosir}+ Pcs)
+                    </span>
+                    <div className="text-sm sm:text-base font-extrabold text-secondary mt-1">
+                      Rp {hargaGrosir.toLocaleString("id-ID")}
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-secondary font-bold mt-2">
+                    Hemat Rp {(baseHarga - hargaGrosir).toLocaleString("id-ID")}/pcs!
+                  </span>
+                </div>
+              </div>
+
+              {/* Stepper Kuantiti */}
+              <div className="flex items-center justify-between pt-2 border-t border-surface-container-high/60">
+                <div className="flex flex-col">
+                  <span className="text-xs sm:text-sm font-bold text-on-surface">
+                    Atur Jumlah
+                  </span>
+                  {isGrosirActive ? (
+                    <span className="text-[11px] font-bold text-secondary">
+                      ✓ Grosir Aktif (Hemat Rp {totalHemat.toLocaleString("id-ID")})
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-on-surface-variant">
+                      Tambah {minGrosir - qty} pcs lagi untuk harga grosir
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 bg-surface-container-lowest rounded-xl p-1 border border-surface-container-high shadow-sm">
+                  <button
+                    onClick={() => setQty(Math.max(1, qty - 1))}
+                    className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface active:scale-95 hover:bg-surface-container-high transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">
+                      remove
+                    </span>
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={stokSekarang}
+                    value={qty}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value) || 1;
+                      setQty(Math.max(1, Math.min(stokSekarang, val)));
+                    }}
+                    className="w-12 text-center font-bold text-on-surface text-sm outline-none bg-transparent"
+                  />
+                  <button
+                    onClick={() => setQty(Math.min(stokSekarang, qty + 1))}
+                    className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface active:scale-95 hover:bg-surface-container-high transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">add</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Desktop Direct Purchase Box */}
+          <div className="hidden md:flex flex-col gap-3 p-5 bg-surface-container-lowest rounded-2xl border border-surface-container-high/60 shadow-sm">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs text-on-surface-variant font-medium">
+                Total Biaya ({qty} barang):
+              </span>
+              <span className="text-2xl font-black text-primary-container">
+                Rp {totalBiaya.toLocaleString("id-ID")}
+              </span>
+            </div>
+
+            {!isTokoBuka && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-semibold flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px] text-red-600">storefront</span>
+                <span>Toko AlfaShop sedang tutup sementara. Pemesanan dinonaktifkan.</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3 mt-1">
+              <button
+                disabled={!isTokoBuka || stokSekarang <= 0}
+                onClick={() => handleAddToCart(false)}
+                className="h-12 rounded-xl bg-surface-container text-on-surface font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-95 border border-surface-container-high hover:bg-surface-container-high transition-colors disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  add_shopping_cart
+                </span>
+                {!isTokoBuka ? "Toko Tutup" : "+ Keranjang"}
+              </button>
+              <button
+                disabled={!isTokoBuka || stokSekarang <= 0}
+                onClick={() => handleAddToCart(true)}
+                className="h-12 rounded-xl bg-primary-container text-on-primary font-bold text-xs sm:text-sm flex items-center justify-center gap-1 shadow-md active:scale-95 hover:bg-primary-fixed transition-colors disabled:opacity-50"
+              >
+                {!isTokoBuka ? "Toko Tutup" : "Beli Sekarang"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Bar */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-t border-surface-container-high p-3 pb-safe shadow-lg">
+        <div className="w-full max-w-xl mx-auto flex items-center justify-between gap-3 px-2">
+          <div className="flex flex-col">
+            <span className="text-[10px] text-on-surface-variant">
+              Total ({qty} barang):
+            </span>
+            <span className="text-lg font-black text-primary-container leading-none">
+              Rp {totalBiaya.toLocaleString("id-ID")}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              disabled={!isTokoBuka || stokSekarang <= 0}
+              onClick={() => handleAddToCart(false)}
+              className="h-11 px-3.5 rounded-xl bg-surface-container text-on-surface font-bold text-xs flex items-center justify-center gap-1 active:scale-95 border border-surface-container-high disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                add_shopping_cart
+              </span>
+              {!isTokoBuka ? "Tutup" : "+ Keranjang"}
+            </button>
+            <button
+              disabled={!isTokoBuka || stokSekarang <= 0}
+              onClick={() => handleAddToCart(true)}
+              className="h-11 px-4 rounded-xl bg-primary-container text-on-primary font-bold text-xs flex items-center justify-center gap-1 shadow-sm active:scale-95 disabled:opacity-50"
+            >
+              {!isTokoBuka ? "Tutup" : "Beli Sekarang"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

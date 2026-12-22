@@ -1,18 +1,35 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
 import bcrypt from "bcryptjs";
+import { normalizeWhatsApp } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
     const { email, whatsapp, newPassword } = await request.json();
 
-    // 1. Verifikasi apakah Email dan WhatsApp cocok di database
+    if (!email || !whatsapp || !newPassword) {
+      return NextResponse.json(
+        { error: "Email, Nomor WhatsApp, dan kata sandi baru wajib diisi!" },
+        { status: 400 },
+      );
+    }
+
+    const normWA = normalizeWhatsApp(whatsapp);
+    if (!normWA) {
+      return NextResponse.json(
+        { error: "Format Nomor WhatsApp tidak valid!" },
+        { status: 400 },
+      );
+    }
+
     const users: any = await query(
-      "SELECT id FROM users WHERE email = ? AND whatsapp = ?",
-      [email, whatsapp],
+      `SELECT id FROM users 
+       WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) 
+         AND REPLACE(REPLACE(REPLACE(TRIM(whatsapp), '-', ''), ' ', ''), '+', '') LIKE ?
+       LIMIT 1`,
+      [email, `%${normWA.slice(-8)}%`],
     );
 
-    // Jika tidak ada user yang cocok
     if (!users || users.length === 0) {
       return NextResponse.json(
         {
@@ -22,14 +39,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Jika cocok, hash password baru
     const salt = bcrypt.genSaltSync(10);
     const hashedPassword = bcrypt.hashSync(newPassword, salt);
 
-    // 3. Update password di database
-    await query("UPDATE users SET password = ? WHERE email = ?", [
+    await query("UPDATE users SET password = ? WHERE id = ?", [
       hashedPassword,
-      email,
+      users[0].id,
     ]);
 
     return NextResponse.json({

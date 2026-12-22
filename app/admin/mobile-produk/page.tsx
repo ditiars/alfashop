@@ -13,9 +13,11 @@ import ImageUpload from "@/components/ImageUpload";
 
 const DAFTAR_KATEGORI = [
   "Beras & Sembako",
+  "Minyak & Dapur",
   "Minuman",
   "Makanan Ringan",
   "Mie & Instan",
+  "Sabun & Kebersihan",
   "Sabun & Deterjen",
   "Bumbu Dapur",
   "Lainnya",
@@ -77,7 +79,10 @@ export default function MobileProdukPage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {}
     localStorage.removeItem("user");
     router.push("/login");
   };
@@ -235,11 +240,12 @@ export default function MobileProdukPage() {
         }
       });
     } else {
+      const baseHargaStr = String(produk.harga_asli ?? produk.harga ?? "0");
       const lowerSatuan = (produk.satuan || "").toLowerCase();
       if (lowerSatuan.includes("renteng")) {
         renteng = {
           active: true,
-          harga: produk.harga.toString(),
+          harga: baseHargaStr,
           stok: produk.stok?.toString() || "0",
           harga_grosir: "",
           min_grosir: "",
@@ -250,7 +256,7 @@ export default function MobileProdukPage() {
       ) {
         kardus = {
           active: true,
-          harga: produk.harga.toString(),
+          harga: baseHargaStr,
           stok: produk.stok?.toString() || "0",
           harga_grosir: "",
           min_grosir: "",
@@ -258,7 +264,7 @@ export default function MobileProdukPage() {
       } else {
         ecer = {
           active: true,
-          harga: produk.harga.toString(),
+          harga: baseHargaStr,
           stok: produk.stok?.toString() || "0",
         };
       }
@@ -281,6 +287,25 @@ export default function MobileProdukPage() {
       }
     } catch (error) {
       alert("Gagal menghapus produk");
+    }
+  };
+
+  const handleToggleStatus = async (id: number, currentStatus: boolean) => {
+    try {
+      const res = await fetch("/api/produk", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, toggleOnly: true, tersedia: !currentStatus }),
+      });
+      if (res.ok) {
+        setProdukList((prev) =>
+          prev.map((p) =>
+            p.id === id ? { ...p, tersedia: !currentStatus } : p,
+          ),
+        );
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -494,6 +519,40 @@ export default function MobileProdukPage() {
                               placeholder="0"
                             />
                           </div>
+                          <div>
+                            <label className="block text-[11px] font-medium text-admin-tertiary mb-1">
+                              Harga Grosir
+                            </label>
+                            <input
+                              type="number"
+                              value={unitRenteng.harga_grosir}
+                              onChange={(e) =>
+                                setUnitRenteng({
+                                  ...unitRenteng,
+                                  harga_grosir: e.target.value,
+                                })
+                              }
+                              className="w-full bg-admin-surface-container-lowest text-admin-on-surface border border-admin-outline-variant/50 rounded-lg px-2 py-2 text-xs focus:border-admin-primary outline-none"
+                              placeholder="0"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-medium text-admin-tertiary mb-1">
+                              Min. Grosir
+                            </label>
+                            <input
+                              type="number"
+                              value={unitRenteng.min_grosir}
+                              onChange={(e) =>
+                                setUnitRenteng({
+                                  ...unitRenteng,
+                                  min_grosir: e.target.value,
+                                })
+                              }
+                              className="w-full bg-admin-surface-container-lowest text-admin-on-surface border border-admin-outline-variant/50 rounded-lg px-2 py-2 text-xs focus:border-admin-primary outline-none"
+                              placeholder="0"
+                            />
+                          </div>
                         </div>
                       )}
                     </div>
@@ -592,21 +651,6 @@ export default function MobileProdukPage() {
                     </div>
                   </div>
                 </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Deskripsi
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={formData.deskripsi}
-                    onChange={(e) =>
-                      setFormData({ ...formData, deskripsi: e.target.value })
-                    }
-                    placeholder="Opsional..."
-                    className="w-full bg-admin-surface-container-lowest border border-admin-outline-variant/50 rounded-xl px-4 py-3 text-[15px] focus:border-admin-primary outline-none resize-none"
-                  ></textarea>
-                </div>
               </div>
 
               <div className="flex gap-3 mt-2">
@@ -679,6 +723,17 @@ export default function MobileProdukPage() {
                       <p className="text-admin-on-surface-variant text-xs mt-0.5">
                         Stok: {p.stok} {p.satuan}
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(p.id, Boolean(p.tersedia))}
+                        className={`mt-1.5 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors ${
+                          p.tersedia
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700"
+                        }`}
+                      >
+                        {p.tersedia ? "Aktif (Klik Nonaktifkan)" : "Nonaktif (Klik Aktifkan)"}
+                      </button>
                     </div>
                     <div className="flex flex-col gap-2">
                       <button

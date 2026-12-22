@@ -1,22 +1,86 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
+import { getSessionUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-// POST: Validasi kode kupon dan hitung nominal diskon
 export async function POST(request: Request) {
   try {
-    const { kode, subtotal } = await request.json();
+    const { kode, subtotal, userId: bodyUserId } = await request.json();
+    const session = await getSessionUser();
+    const userId = session ? session.id : bodyUserId;
 
-    if (!kode) {
+    if (!kode || !kode.trim()) {
       return NextResponse.json(
-        { valid: false, pesan: "Kode kupon tidak boleh kosong." },
+        { valid: false, pesan: "Kode voucher tidak boleh kosong." },
         { status: 400 },
       );
     }
 
-    // Cari kupon di database (gunakan alias agar nama kolom seragam)
-    const rows: any = await query(
+    const cleanKode = kode.toUpperCase().trim();
+
+    // 1. Cek di tabel voucher_pelanggan
+    const loyaltyRows: any = await query(
+      `SELECT * FROM voucher_pelanggan WHERE UPPER(TRIM(kode_voucher)) = ? LIMIT 1`,
+      [cleanKode],
+    );
+
+    if (loyaltyRows.length > 0) {
+      const v = loyaltyRows[0];
+
+      if (v.sudah_dipakai === 1) {
+        return NextResponse.json({
+          valid: false,
+          pesan: `Voucher loyalty "${cleanKode}" sudah pernah digunakan.`,
+        });
+      }
+
+      if (!userId || Number(v.user_id) !== Number(userId)) {
+        return NextResponse.json({
+          valid: false,
+          pesan: "Voucher ini eksklusif dan hanya dapat digunakan oleh akun pemiliknya.",
+        });
+      }
+
+      if (v.berlaku_sampai && new Date(v.berlaku_sampai) < new Date()) {
+        return NextResponse.json({
+          valid: false,
+          pesan: `Voucher loyalty "${cleanKode}" sudah kedaluwarsa.`,
+        });
+      }
+
+      if (v.min_belanja && subtotal < v.min_belanja) {
+        return NextResponse.json({
+          valid: false,
+          pesan: `Minimum belanja untuk voucher ini adalah Rp ${Number(v.min_belanja).toLocaleString("id-ID")}.`,
+        });
+      }
+
+      let potongan = 0;
+      if (v.tipe_diskon === "persen") {
+        potongan = Math.floor((subtotal * v.nilai_diskon) / 100);
+        if (v.max_diskon && potongan > v.max_diskon) {
+          potongan = v.max_diskon;
+        }
+      } else {
+        potongan = v.nilai_diskon;
+      }
+
+      potongan = Math.min(potongan, subtotal);
+
+      return NextResponse.json({
+        valid: true,
+        potongan,
+        kode: v.kode_voucher,
+        jenis: v.tipe_diskon,
+        nilai: v.nilai_diskon,
+        sumber: "loyalitas",
+        pesan: `Voucher Poin Loyalty Berhasil! Hemat Rp ${potongan.toLocaleString("id-ID")} ⭐`,
+      });
+    }
+
+    // 2. Cek di tabel kupon
+    const kuponRows: any = await query(
       `SELECT 
          id,
          kode_kupon   AS kode,
@@ -29,70 +93,66 @@ export async function POST(request: Request) {
          aktif,
          berlaku_sampai
        FROM kupon 
-       WHERE kode_kupon = ? AND aktif = 1 
+       WHERE UPPER(TRIM(kode_kupon)) = ? AND aktif = 1 
        LIMIT 1`,
-      [kode.toUpperCase().trim()],
+      [cleanKode],
     );
 
-    if (rows.length === 0) {
+    if (kuponRows.length === 0) {
       return NextResponse.json({
         valid: false,
-        pesan: "Kode kupon tidak ditemukan atau sudah tidak aktif.",
+        pesan: "Kode voucher/promo tidak ditemukan atau sudah tidak aktif.",
       });
     }
 
-    const v = rows[0];
+    const k = kuponRows[0];
 
-    // Cek tanggal kadaluarsa
-    if (v.berlaku_sampai && new Date(v.berlaku_sampai) < new Date()) {
+    if (k.berlaku_sampai && new Date(k.berlaku_sampai) < new Date()) {
       return NextResponse.json({
         valid: false,
-        pesan: `Kupon "${kode.toUpperCase()}" sudah kedaluwarsa.`,
+        pesan: `Kupon promo "${cleanKode}" sudah kedaluwarsa.`,
       });
     }
 
-    // Cek kuota
-    if (v.kuota !== null && v.digunakan >= v.kuota) {
+    if (k.kuota !== null && k.digunakan >= k.kuota) {
       return NextResponse.json({
         valid: false,
-        pesan: `Kupon "${kode.toUpperCase()}" sudah habis kuotanya.`,
+        pesan: `Kupon promo "${cleanKode}" sudah habis kuotanya.`,
       });
     }
 
-    // Cek minimum belanja
-    if (v.min_belanja && subtotal < v.min_belanja) {
+    if (k.min_belanja && subtotal < k.min_belanja) {
       return NextResponse.json({
         valid: false,
-        pesan: `Minimum belanja untuk kupon ini adalah Rp ${Number(v.min_belanja).toLocaleString("id-ID")}.`,
+        pesan: `Minimum belanja untuk promo ini adalah Rp ${Number(k.min_belanja).toLocaleString("id-ID")}.`,
       });
     }
 
-    // Hitung nominal diskon
     let potongan = 0;
-    if (v.jenis === "persen") {
-      potongan = Math.floor((subtotal * v.nilai) / 100);
-      if (v.max_diskon && potongan > v.max_diskon) {
-        potongan = v.max_diskon;
+    if (k.jenis === "persen") {
+      potongan = Math.floor((subtotal * k.nilai) / 100);
+      if (k.max_diskon && potongan > k.max_diskon) {
+        potongan = k.max_diskon;
       }
     } else {
-      potongan = v.nilai;
+      potongan = k.nilai;
     }
 
-    // Potongan tidak boleh melebihi subtotal
     potongan = Math.min(potongan, subtotal);
 
     return NextResponse.json({
       valid: true,
       potongan,
-      kode: v.kode,
-      jenis: v.jenis,
-      nilai: v.nilai,
-      pesan: `Kupon berhasil! Hemat Rp ${potongan.toLocaleString("id-ID")} 🎉`,
+      kode: k.kode,
+      jenis: k.jenis,
+      nilai: k.nilai,
+      sumber: "promo",
+      pesan: `Kupon Promo Berhasil! Hemat Rp ${potongan.toLocaleString("id-ID")} 🎉`,
     });
   } catch (error: any) {
-    console.error("Error API Cek Kupon:", error.message);
+    console.error("Error API Cek Voucher/Kupon:", error.message);
     return NextResponse.json(
-      { valid: false, pesan: "Terjadi kesalahan sistem." },
+      { valid: false, pesan: "Terjadi kesalahan sistem saat memeriksa voucher." },
       { status: 500 },
     );
   }

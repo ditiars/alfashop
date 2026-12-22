@@ -65,23 +65,43 @@ export default function ManajemenBannerPage() {
     setIsModalOpen(true);
   };
 
-  const handleUploadFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadFoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 3 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       setNotif({
         jenis: "error",
-        teks: "Ukuran file terlalu besar! Maksimal 3MB.",
+        teks: "Ukuran file terlalu besar! Maksimal 5MB.",
       });
       return;
     }
     setIsUploadingFoto(true);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setFormData((prev) => ({ ...prev, gambar_url: reader.result as string }));
+    try {
+      const fd = new FormData();
+      fd.append("image", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (data.success && data.imageUrl) {
+        setFormData((prev) => ({ ...prev, gambar_url: data.imageUrl }));
+      } else {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setFormData((prev) => ({ ...prev, gambar_url: reader.result as string }));
+        };
+        reader.readAsDataURL(file);
+      }
+    } catch {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData((prev) => ({ ...prev, gambar_url: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
+    } finally {
       setIsUploadingFoto(false);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

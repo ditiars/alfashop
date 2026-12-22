@@ -34,6 +34,11 @@ export default function PesananAdminPage() {
       const res = await fetch(`/api/admin/pesanan?t=${new Date().getTime()}`, {
         cache: "no-store",
       });
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem("user");
+        window.location.href = "/login";
+        return;
+      }
       const data = await res.json();
       if (res.ok && Array.isArray(data)) {
         setPesananList(data);
@@ -50,6 +55,11 @@ export default function PesananAdminPage() {
   };
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get("q") || params.get("search");
+    if (qParam) {
+      setSearchQuery(qParam);
+    }
     fetchPesanan();
   }, []);
 
@@ -73,7 +83,8 @@ export default function PesananAdminPage() {
       });
 
       if (!res.ok) {
-        alert("Gagal mengupdate status pesanan di database.");
+        const errData = await res.json().catch(() => ({}));
+        alert(errData.error || "Gagal mengupdate status pesanan di database.");
         setPesananList(backupPesanan);
       }
     } catch (error) {
@@ -83,13 +94,62 @@ export default function PesananAdminPage() {
     }
   };
 
+  const handleExportCSV = () => {
+    if (filteredPesanan.length === 0) {
+      alert("Tidak ada data pesanan untuk diekspor.");
+      return;
+    }
+    const headers = [
+      "ID Pesanan",
+      "Tanggal",
+      "Nama Pelanggan",
+      "WhatsApp",
+      "Total Harga",
+      "Potongan Voucher",
+      "Status",
+      "Alamat Pengiriman",
+      "Ringkasan Item",
+    ];
+    const rows = filteredPesanan.map((order) => {
+      const itemsSummary = (order.item_pesanan || [])
+        .map((i: any) => `${i.name} (${i.quantity}x)`)
+        .join("; ");
+      return [
+        `"#ORD-${order.id.toString().padStart(4, "0")}"`,
+        `"${new Date(order.created_at).toLocaleString("id-ID")}"`,
+        `"${(order.nama_pelanggan || "").replace(/"/g, '""')}"`,
+        `"${order.whatsapp || ""}"`,
+        order.total_harga || 0,
+        order.potongan_harga || 0,
+        `"${order.status || ""}"`,
+        `"${(order.alamat || "").replace(/"/g, '""')}"`,
+        `"${itemsSummary.replace(/"/g, '""')}"`,
+      ];
+    });
+
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute(
+      "download",
+      `pesanan_alfashop_${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // 3. Hitung Counter Status Sekali Saja (O(N) single-pass)
   const counts = useMemo(() => {
     let menunggu = 0,
       diproses = 0,
       dikirim = 0,
       siapDiambil = 0,
-      selesai = 0;
+      selesai = 0,
+      dibatalkan = 0;
     for (const p of pesananList) {
       const s = (p.status || "").trim().toLowerCase();
       if (s === "menunggu" || s === "") menunggu++;
@@ -97,6 +157,7 @@ export default function PesananAdminPage() {
       else if (s === "dikirim") dikirim++;
       else if (s === "siap diambil") siapDiambil++;
       else if (s === "selesai") selesai++;
+      else if (s === "dibatalkan") dibatalkan++;
     }
     return {
       Semua: pesananList.length,
@@ -105,13 +166,14 @@ export default function PesananAdminPage() {
       Dikirim: dikirim,
       "Siap Diambil": siapDiambil,
       Selesai: selesai,
+      Dibatalkan: dibatalkan,
     };
   }, [pesananList]);
 
   // 4. Filter Data dengan Memoization
   const filteredPesanan = useMemo(() => {
     const fStatus = filter.trim().toLowerCase();
-    const q = searchQuery.toLowerCase().trim();
+    const q = searchQuery.toLowerCase().trim().replace(/^#ord-0*/i, "");
 
     return pesananList.filter((p) => {
       let pStatus = (p.status || "").trim().toLowerCase();
@@ -123,6 +185,8 @@ export default function PesananAdminPage() {
       if (!q) return true;
       return (
         (p.nama_pelanggan || "").toLowerCase().includes(q) ||
+        (p.whatsapp || "").toLowerCase().includes(q) ||
+        (p.alamat || "").toLowerCase().includes(q) ||
         p.id.toString().toLowerCase().includes(q)
       );
     });
@@ -166,6 +230,12 @@ export default function PesananAdminPage() {
         dot: "bg-blue-500",
         label: s === "dikirim" ? "Dikirim" : "Siap Diambil",
       };
+    if (s === "dibatalkan")
+      return {
+        badge: "bg-red-500/10 text-red-600 border-red-500/20",
+        dot: "bg-red-500",
+        label: "Dibatalkan",
+      };
     return {
       badge: "bg-admin-primary/10 text-admin-primary border-admin-primary/20",
       dot: "",
@@ -187,7 +257,7 @@ export default function PesananAdminPage() {
         </div>
         <div className="flex gap-3 w-full sm:w-auto">
           <button
-            onClick={() => alert("Fitur Ekspor CSV akan segera hadir!")}
+            onClick={handleExportCSV}
             className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-admin-outline-variant/30 text-admin-primary font-bold text-sm flex items-center justify-center gap-2 hover:bg-admin-surface-container-highest transition-colors shadow-sm"
           >
             <Download size={18} />
@@ -235,6 +305,7 @@ export default function PesananAdminPage() {
           "Dikirim",
           "Siap Diambil",
           "Selesai",
+          "Dibatalkan",
         ].map((tab) => {
           const isActive = filter === tab;
           const displayTab = tab === "Semua" ? "Semua Pesanan" : tab;

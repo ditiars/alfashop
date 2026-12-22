@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-container-low":"#f2f3ff","on-error-container":"#93000a","on-secondary":"#ffffff","on-background":"#131b2e","on-secondary-fixed":"#341100","on-error":"#ffffff","secondary-container":"#fd761a","on-primary":"#ffffff","error-container":"#ffdad6","on-primary-container":"#eeefff","on-primary-fixed-variant":"#003ea8","surface-dim":"#d2d9f4","surface-container":"#eaedff","background":"#faf8ff","surface-bright":"#faf8ff","surface":"#faf8ff","primary":"#004ac6","secondary-fixed-dim":"#ffb690","inverse-primary":"#b4c5ff","tertiary-fixed":"#e9ddff","tertiary-container":"#7d4ce7","surface-variant":"#dae2fd","on-primary-fixed":"#00174b","surface-tint":"#0053db","on-surface-variant":"#434655","on-tertiary":"#ffffff","on-secondary-container":"#5c2400","error":"#ba1a1a","on-tertiary-fixed":"#23005c","surface-container-lowest":"#ffffff","on-surface":"#131b2e","on-tertiary-container":"#f6edff","primary-fixed-dim":"#b4c5ff","outline-variant":"#c3c6d7","surface-container-highest":"#dae2fd","tertiary":"#632ecd","primary-container":"#2563eb","secondary-fixed":"#ffdbca","inverse-surface":"#283044","on-tertiary-fixed-variant":"#5516be","on-secondary-fixed-variant":"#783200","outline":"#737686","primary-fixed":"#dbe1ff","tertiary-fixed-dim":"#d0bcff","secondary":"#9d4300","inverse-on-surface":"#eef0ff","surface-container-high":"#e2e7ff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-mobile":"1rem","gutter":"1.5rem","gutter-sm":"1rem","space-xl":"2.5rem","margin":"2rem","space-lg":"1.5rem","margin-tablet":"1.5rem","space-xs":"0.25rem","space-md":"1rem","space-sm":"0.5rem","gutter-lg":"2rem"},"fontFamily":{"body-sm":["Inter"],"headline-lg":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"numeric-metric":["Plus Jakarta Sans"],"label-sm":["Inter"],"title-md":["Plus Jakarta Sans"],"label-md":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"],"body-lg":["Inter"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-md":["Inter"],"display-lg-mobile":["Plus Jakarta Sans"]},"fontSize":{"body-sm":["0.8125rem",{"lineHeight":"1.25rem","letterSpacing":"0.01em","fontWeight":"400"}],"headline-lg":["2rem",{"lineHeight":"2.5rem","letterSpacing":"-0.02em","fontWeight":"700"}],"display-lg":["3rem",{"lineHeight":"3.5rem","letterSpacing":"-0.025em","fontWeight":"700"}],"numeric-metric":["2.25rem",{"lineHeight":"2.75rem","letterSpacing":"-0.03em","fontWeight":"700"}],"label-sm":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.03em","fontWeight":"600"}],"title-md":["1rem",{"lineHeight":"1.5rem","letterSpacing":"0em","fontWeight":"600"}],"label-md":["0.875rem",{"lineHeight":"1.25rem","letterSpacing":"0.01em","fontWeight":"500"}],"headline-lg-mobile":["1.5rem",{"lineHeight":"2rem","letterSpacing":"-0.015em","fontWeight":"600"}],"body-lg":["1.125rem",{"lineHeight":"1.75rem","letterSpacing":"0em","fontWeight":"400"}],"headline-md":["1.5rem",{"lineHeight":"2rem","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["1.25rem",{"lineHeight":"1.75rem","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["0.9375rem",{"lineHeight":"1.5rem","letterSpacing":"0.005em","fontWeight":"400"}],"display-lg-mobile":["2rem",{"lineHeight":"2.5rem","letterSpacing":"-0.02em","fontWeight":"700"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased min-h-screen relative selection:bg-primary-fixed selection:text-on-primary-fixed"><div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden"><div class="absolute -top-[12%] -left-[8%] w-[640px] h-[640px] rounded-full bg-gradient-to-br from-primary-fixed/50 via-surface-variant/40 to-transparent blur-3xl"></div><div class="absolute top-[28%] -right-[12%] w-[580px] h-[580px] rounded-full bg-gradient-to-bl from-secondary-fixed/45 via-surface-container-high/35 to-transparent blur-3xl"></div><div class="absolute -bottom-[15%] left-[24%] w-[620px] h-[620px] rounded-full bg-gradient-to-tr from-tertiary-fixed/45 via-surface-container/30 to-transparent blur-3xl"></div></div><aside class="fixed left-0 top-0 h-full w-72 z-40 flex flex-col bg-surface-container-lowest/80 backdrop-blur-2xl shadow-[0_1px_12px_rgba(0,74,198,0.06)] overflow-y-auto"><div class="h-16 px-space-lg flex items-center justify-between flex-shrink-0 bg-surface-container-lowest/60 backdrop-blur-md"><div class="flex items-center gap-space-sm"><img alt="AlfaShop Admin Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDbv82w3VbfodhhnwOsMHpsg4IqerFEYRGGf-atQlNVZHeBnyFza2SXVRl3Ji_TgeNxeteGqOyGdyd8seQPnfL0DvRamNcU22d7rlqF6o8POP888dMF9bS9NZf2fp4ckqjkqrgf8S0EEtYrI-GFK8aE4K3BC7wiLrh0LI_03oHa_QqRbDyy24RGtXXyVp86E8CeSo2Ftf8M9mAkiC1RlWuuAZ84o-ljHy8W4bnXodkx"/><div class="flex flex-col"><span class="font-title-md text-title-md text-primary font-bold leading-tight tracking-tight">AlfaShop</span><span class="font-label-sm text-label-sm text-on-surface-variant">Toko Kenanga</span></div></div><span class="inline-flex items-center px-space-xs py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary font-semibold">PRO</span></div><div class="px-space-md py-space-sm"><div class="p-space-sm rounded-xl bg-surface-container-low/90 backdrop-blur-md flex items-center justify-between shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.9)]"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary text-[1.125rem]">storefront</span><div><p class="font-label-md text-label-md font-semibold text-on-surface leading-tight">Kenanga Super</p><p class="font-label-sm text-label-sm text-on-surface-variant">ID: TKN-0824</p></div></div><span class="inline-flex items-center px-space-xs py-0.5 rounded-full bg-primary-fixed font-label-sm text-label-sm text-on-primary-fixed font-semibold">Cabang 01</span></div></div><nav class="flex-1 px-space-md py-space-xs space-y-space-md" data-active-classes="bg-primary-container text-on-primary-container shadow-[0_4px_14px_0_rgba(37,99,235,0.30)] font-semibold"><div class="space-y-1"><p class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Utama &amp; Operasional</p><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">dashboard</span><span class="font-body-md text-body-md">Dashboard</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pesanan-dan-kurir-toko" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">local_shipping</span><span class="font-body-md text-body-md">Pesanan &amp; Kurir</span></div><span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-semibold">12 Aktif</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="kasir-pos-toko" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">point_of_sale</span><span class="font-body-md text-body-md">Kasir POS Toko</span></div><span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">POS Kilat</span></a></div><div class="space-y-1"><p class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Katalog &amp; Promo</p><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="produk-sembako" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">inventory_2</span><span class="font-body-md text-body-md">Produk Sembako</span></div></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-xl transition-all bg-primary-container text-on-primary-container shadow-[0_4px_14px_0_rgba(37,99,235,0.30)] font-semibold" data-path="paket-bundling" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">layers</span><span class="font-body-md text-body-md">Paket Bundling</span></div><span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">2 Promo</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="diskon-dan-reward-poin" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">loyalty</span><span class="font-body-md text-body-md">Diskon &amp; Reward</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="banner-promosi" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">image</span><span class="font-body-md text-body-md">Banner Promosi</span></div></a></div><div class="space-y-1"><p class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Pelanggan &amp; Analitik</p><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="data-pelanggan-crm" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">group</span><span class="font-body-md text-body-md">Pelanggan CRM</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="laporan-dan-keuangan" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">bar_chart</span><span class="font-body-md text-body-md">Laporan Keuangan</span></div></a></div><div class="space-y-1"><p class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Sistem &amp; Toko</p><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pengaturan-toko" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">settings</span><span class="font-body-md text-body-md">Pengaturan Toko</span></div><span class="font-label-sm text-label-sm text-on-surface-variant">Rp 150rb</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="profil-admin" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[1.25rem]">admin_panel_settings</span><span class="font-body-md text-body-md">Profil Admin</span></div></a></div></nav><div class="p-space-md bg-surface-container-lowest/60 backdrop-blur-md"><div class="p-space-sm rounded-xl bg-surface-container-high/80 flex items-center justify-between shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.9)]"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-secondary text-[1.25rem]">moped</span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface-variant">Kurir Instant</span><span class="font-label-md text-label-md font-bold text-on-surface">Min. Rp 150.000</span></div></div><span class="inline-block w-2.5 h-2.5 rounded-full bg-secondary-container animate-pulse"></span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-2xl shadow-[0_1px_10px_rgba(0,74,198,0.05)] z-30"><div class="w-full h-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-full bg-surface-container-low/90 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.9)]"><span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span></span><span class="font-label-sm text-label-sm font-bold text-primary">Toko Kenanga: BUKA</span><span class="font-label-sm text-label-sm text-on-surface-variant hidden xl:inline">(Operasional Aktif)</span></div></div><div class="flex-1 max-w-lg mx-space-sm"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[1.25rem] pointer-events-none">search</span><input class="w-full pl-10 pr-20 py-2 rounded-xl bg-surface-container-low/70 focus:bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.8)] focus:ring-2 focus:ring-primary/25 transition-all" placeholder="Cari pesanan, SKU sembako, pelanggan..." type="text"/><span class="absolute right-2.5 inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">Ctrl + K</span></div></div><div class="flex items-center gap-space-sm"><div class="hidden lg:flex items-center gap-space-xs px-space-sm py-1.5 rounded-full bg-surface-container-low/70 shadow-[inset_0_1px_1px_0_rgba(255,255,255,0.8)]"><span class="material-symbols-outlined text-primary text-[1.125rem]">volume_up</span><span class="font-label-sm text-label-sm font-semibold text-on-surface">Audio Alert Aktif</span></div><button class="relative p-2 rounded-xl bg-surface-container-low/80 hover:bg-surface-container text-on-surface hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[1.25rem]">notifications</span><span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-error text-on-error font-label-sm text-label-sm font-bold animate-pulse">4</span></button><button class="hidden sm:flex items-center gap-space-xs px-space-md py-2 rounded-xl bg-primary text-on-primary hover:bg-primary/95 shadow-[0_4px_14px_0_rgba(37,99,235,0.30)] transition-all transform active:scale-95" type="button"><span class="material-symbols-outlined text-[1.125rem]">add_circle</span><span class="font-label-md text-label-md font-semibold">POS Kilat</span></button><div class="flex items-center gap-space-sm pl-space-xs border-l border-outline-variant/30"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpsRA4A2iEi18CZEqXg1KTXO0lMZ_rJHe8okLnLR_cd17MKL2YRaYpI1qSSgDxJreYb5vDRTMhzCWwXEv8I0H2CYTlzK460KgDbyPVcot2sBhcCbuszRd4-rm_hmoDaRvQHDEymp9cmCJ7zPcpc-6Os3IgwYZWAFkVS84k3w88rbYnkV9vRcPOuoljHgBS5Y5B1pXs541GcdvHWainVyvbnT9l8ZiTQynoXm4BCEk"/><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md font-bold text-on-surface leading-tight">Budi Santoso</span><span class="font-label-sm text-label-sm text-on-surface-variant">Store Manager</span></div></div></div></div></header><main class="w-full pt-16 bg-transparent px-space-lg py-space-lg"><div class="flex flex-col w-full space-y-space-xl">
+<!-- Top Operational Banner & Control Bar -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest/80 backdrop-blur-2xl p-space-lg shadow-xl shadow-primary/5">
+<div class="absolute -right-20 -top-20 w-80 h-80 bg-gradient-to-br from-primary-fixed/40 via-secondary-fixed/30 to-transparent rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
+<div class="space-y-space-xs max-w-3xl">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold tracking-wide">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+            SYNC LIVE WEB KATALOG
+          </span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold">
+            2 Slot Promo Maksimal Aktif
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">visibility</span>
+            Tampil berdampingan dgn 7 produk diskon
+          </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+          Manajemen Paket Bundling Hemat
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Kelola 2 paket bundling sembako unggulan yang tampil berdampingan dengan 7 produk diskon di promo spesial web pelanggan. Stok paket dihitung otomatis dari titik terendah persediaan komponen.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap self-start xl:self-center">
+<button class="group flex items-center gap-space-xs px-space-md py-2.5 rounded-xl bg-surface-container-low/90 hover:bg-surface-container font-label-md text-label-md font-semibold text-on-surface shadow-sm transition-all active:scale-95" id="btnGuideModal" type="button">
+<span class="material-symbols-outlined text-primary text-[1.25rem] group-hover:rotate-12 transition-transform">calculate</span>
+<span>Panduan Kalkulasi Hemat</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-lg py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary/90 font-label-md text-label-md font-semibold shadow-lg shadow-primary/25 transition-all transform hover:-translate-y-0.5 active:scale-95" id="btnOpenDrawer" type="button">
+<span class="material-symbols-outlined text-[1.25rem]">add_circle</span>
+<span>+ Buat Paket Bundling Baru</span>
+</button>
+</div>
+</div>
+<!-- Live Telemetry Tickers -->
+<div class="mt-space-lg pt-space-md grid grid-cols-2 md:grid-cols-4 gap-space-md">
+<div class="p-space-sm rounded-xl bg-surface-container-low/60 backdrop-blur-md">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Status Slot</p>
+<p class="font-title-md text-title-md font-bold text-primary mt-0.5">2 / 2 Terisi Penuh</p>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low/60 backdrop-blur-md">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Total Nilai Diskon</p>
+<p class="font-title-md text-title-md font-bold text-secondary mt-0.5">Rp 32.500 / keranjang</p>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low/60 backdrop-blur-md">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Stok Siap Kemas</p>
+<p class="font-title-md text-title-md font-bold text-on-surface mt-0.5">42 Paket Gabungan</p>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low/60 backdrop-blur-md">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Konversi Frontend</p>
+<p class="font-title-md text-title-md font-bold text-primary-container mt-0.5">34.8% Checkout Rate</p>
+</div>
+</div>
+</div>
+<!-- Featured Bundling Grid (2 Cards) -->
+<div class="space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[1.5rem]">stars</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">
+          2 Paket Bundling Utama Terpasang
+        </h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">
+        Sinkronisasi Realtime dengan POS Cabang Kenanga
+      </span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- Card 1: Paket Berkah Sembako Lengkap -->
+<div class="group relative rounded-2xl bg-surface-container-lowest/85 backdrop-blur-2xl p-space-lg shadow-xl shadow-primary/5 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1">
+<div class="space-y-space-md">
+<!-- Card Header & Badge -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+                  SLOT PROMO 01
+                </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
+                  Terlaris Pekan Ini
+                </span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+                Paket Berkah Sembako Lengkap
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                SKU: BDL-BRK-001 • Khusus Pesanan Online &amp; POS Kenanga
+              </p>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container font-label-sm text-label-sm font-bold text-primary">
+<span class="material-symbols-outlined text-[1rem]">check_circle</span>
+                Tayang Aktif
+              </span>
+</div>
+</div>
+<!-- Visual Cover & Key Summary Bento -->
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-space-md items-center">
+<div class="sm:col-span-5 relative rounded-xl overflow-hidden aspect-[4/3] bg-surface-container shadow-inner">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Clean commercial studio photography of Indonesian grocery essentials bundled together, including a 5kg bag of Ramos white rice, a glossy pouch of Tropical cooking oil, 1kg Gulaku sugar bag, dark sweet soy sauce pouch, and five packs of Indomie instant noodles, bathed in warm bright morning light with frosted glass accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1SULHKCSnIWPUHC8Rpyo4rkH2a1N6JMnlFIVs3oDykQxYXQmz9EzVKGN1CYZDcMqAtSbIcZxPrljz9RUvKxOy7Cdv3Em5LlL72Wigb5MbKslOt0O3xzMTk5l4WxHoTa78JgjNi9UmwLcd7NCY-MnlK2YojFIKWoHyJIJHEGFKSfYbOrwYA0EZCsOxa31h8VylPY_c2CyO84_DIakb0_-tTh7_QVpln__3-rIQdM8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/70 via-transparent to-transparent flex items-end p-2.5">
+<span class="font-label-sm text-label-sm text-on-primary font-bold">5 Jenis Komponen Sembako</span>
+</div>
+</div>
+<!-- Financial Calculation Mini Panel -->
+<div class="sm:col-span-7 p-space-md rounded-xl bg-surface-container-low/70 backdrop-blur-md space-y-space-xs">
+<div class="flex justify-between items-center text-on-surface-variant font-body-sm text-body-sm">
+<span>Total Harga Komponen Normal:</span>
+<span class="line-through font-semibold text-outline">Rp 168.500</span>
+</div>
+<div class="flex justify-between items-baseline pt-1">
+<span class="font-label-md text-label-md font-bold text-on-surface">Harga Promo Bundling:</span>
+<span class="font-numeric-metric text-numeric-metric text-primary font-extrabold tracking-tight">Rp 149.000</span>
+</div>
+<div class="mt-2 p-2 rounded-lg bg-secondary-fixed/50 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-secondary font-label-md text-label-md font-bold">
+<span class="material-symbols-outlined text-[1.125rem]">savings</span>
+<span>Hemat Pelanggan:</span>
+</div>
+<div class="text-right">
+<span class="font-label-md text-label-md font-extrabold text-secondary">Rp 19.500</span>
+<span class="ml-1 text-xs px-1.5 py-0.2 rounded bg-secondary text-on-secondary font-bold">12% OFF</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Components Breakdown Table -->
+<div class="space-y-2">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Komponen Penyusun &amp; Stok Fisik</p>
+<div class="overflow-hidden rounded-xl bg-surface-container-low/40">
+<div class="divide-y-0 text-left">
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[1.125rem]">grain</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Beras Ramos 5kg</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">1 Sak</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 72.000 • <span class="text-primary font-semibold">Stok: 34 sak</span></span>
+</div>
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors bg-surface-container-lowest/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[1.125rem]">water_drop</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Minyak Tropical 2L</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">1 Pouch</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 37.500 • <span class="text-secondary font-semibold">Stok: 18 pouch (Bottleneck)</span></span>
+</div>
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[1.125rem]">cookie</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Gula Pasir Gulaku 1kg</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">1 Bks</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 18.500 • <span class="text-primary font-semibold">Stok: 52 bks</span></span>
+</div>
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors bg-surface-container-lowest/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[1.125rem]">soup_kitchen</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Kecap Bango 550ml</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">1 Pouch</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 23.000 • <span class="text-primary font-semibold">Stok: 40 pouch</span></span>
+</div>
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[1.125rem]">ramen_dining</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Indomie Goreng</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">5 Pcs</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 17.500 • <span class="text-primary font-semibold">Stok: 120 pcs</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Stock Engine Notice -->
+<div class="p-space-sm rounded-xl bg-primary-fixed/40 flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[1.25rem]">inventory</span>
+<div>
+<p class="font-label-md text-label-md font-bold text-on-primary-fixed">Engine Stok Terbatas:</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Dibatasi Minyak Tropical 2L (Sisa 18 pcs)</p>
+</div>
+</div>
+<div class="text-right">
+<span class="font-title-md text-title-md font-extrabold text-primary">18 Paket Siap</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="mt-space-lg pt-space-sm flex items-center gap-2 flex-wrap">
+<button class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-surface-container-low/90 hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold text-center transition-all" onclick="openEditModal('Paket Berkah Sembako Lengkap', 149000, 168500)" type="button">
+            Edit Komponen
+          </button>
+<button class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-surface-container-low/90 hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold text-center transition-all" onclick="openPriceModal('Paket Berkah Sembako Lengkap', 149000)" type="button">
+            Ubah Harga Promo
+          </button>
+<button class="py-2 px-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-all" onclick="openPreviewCustomer('berkah')" type="button">
+<span class="material-symbols-outlined text-[1.125rem]">smartphone</span>
+<span>Pratinjau Web</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Paket Dapur Kenanga Hemat -->
+<div class="group relative rounded-2xl bg-surface-container-lowest/85 backdrop-blur-2xl p-space-lg shadow-xl shadow-primary/5 flex flex-col justify-between transition-all duration-300 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-1">
+<div class="space-y-space-md">
+<!-- Card Header & Badge -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
+                  SLOT PROMO 02
+                </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                  Favorit Ibu Rumah Tangga
+                </span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+                Paket Dapur Kenanga Hemat
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                SKU: BDL-DP-002 • Promo Bundling Masak Praktis
+              </p>
+</div>
+<div class="text-right">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container font-label-sm text-label-sm font-bold text-secondary">
+<span class="material-symbols-outlined text-[1rem]">check_circle</span>
+                Tayang Aktif
+              </span>
+</div>
+</div>
+<!-- Visual Cover & Key Summary Bento -->
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-space-md items-center">
+<div class="sm:col-span-5 relative rounded-xl overflow-hidden aspect-[4/3] bg-surface-container shadow-inner">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Artistic culinary pantry ingredients composition with 2 liters Tropical cooking oil, two paper bags of Segitiga Biru wheat flour, neatly stacked Indofood seasoning sachets, and Iodized table salt packages arranged on a minimalist kitchen countertop under soft bright daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4ZYczLdANsfgZlVRpgj2qu9WdTUvxetRcrBr0UAiIdMI29I2kjC0rCvzMO92RGFdrQKMJdFKKFt9wBq73b6NAt7sTTcwQLR-IA3CvRhEYrsmFglxv_bzy2mlk7xvUGY0OYwqFvcxMhRv7DoXFIFSl3kKizC1SGd7Tbk5M2n_0D5h-RGsjBKn83Z8jQXDt4WoiNy_iZzDBMmG2x8Uq-jiVfs69Fwpygnznh0t0LUQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/70 via-transparent to-transparent flex items-end p-2.5">
+<span class="font-label-sm text-label-sm text-on-primary font-bold">4 Jenis Komponen Bumbu &amp; Minyak</span>
+</div>
+</div>
+<!-- Financial Calculation Mini Panel -->
+<div class="sm:col-span-7 p-space-md rounded-xl bg-surface-container-low/70 backdrop-blur-md space-y-space-xs">
+<div class="flex justify-between items-center text-on-surface-variant font-body-sm text-body-sm">
+<span>Total Harga Komponen Normal:</span>
+<span class="line-through font-semibold text-outline">Rp 88.000</span>
+</div>
+<div class="flex justify-between items-baseline pt-1">
+<span class="font-label-md text-label-md font-bold text-on-surface">Harga Bundling Hemat:</span>
+<span class="font-numeric-metric text-numeric-metric text-primary font-extrabold tracking-tight">Rp 75.000</span>
+</div>
+<div class="mt-2 p-2 rounded-lg bg-secondary-fixed/50 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-secondary font-label-md text-label-md font-bold">
+<span class="material-symbols-outlined text-[1.125rem]">savings</span>
+<span>Hemat Pelanggan:</span>
+</div>
+<div class="text-right">
+<span class="font-label-md text-label-md font-extrabold text-secondary">Rp 13.000</span>
+<span class="ml-1 text-xs px-1.5 py-0.2 rounded bg-secondary text-on-secondary font-bold">15% OFF</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Components Breakdown Table -->
+<div class="space-y-2">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Komponen Penyusun &amp; Stok Fisik</p>
+<div class="overflow-hidden rounded-xl bg-surface-container-low/40">
+<div class="divide-y-0 text-left">
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[1.125rem]">water_drop</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Minyak Tropical 2L</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">1 Pouch</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 37.500 • <span class="text-primary font-semibold">Stok: 18 pouch</span></span>
+</div>
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors bg-surface-container-lowest/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[1.125rem]">bakery_dining</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Tepung Terigu Segitiga Biru 1kg</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">2 Bks</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 26.000 (2x) • <span class="text-secondary font-semibold">Stok: 48 bks (Cukup 24 pkt)</span></span>
+</div>
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[1.125rem]">local_fire_department</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Bumbu Racik Indofood</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">5 Renceng</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 17.500 • <span class="text-primary font-semibold">Stok: 65 renceng</span></span>
+</div>
+<div class="flex items-center justify-between p-2.5 px-3 hover:bg-surface-container transition-colors bg-surface-container-lowest/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[1.125rem]">grain</span>
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Garam Beryodium 250g</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">2 Bks</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Rp 7.000 • <span class="text-primary font-semibold">Stok: 85 bks</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Stock Engine Notice -->
+<div class="p-space-sm rounded-xl bg-secondary-fixed/30 flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[1.25rem]">inventory_2</span>
+<div>
+<p class="font-label-md text-label-md font-bold text-on-secondary-fixed-variant">Engine Stok Terbatas:</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Dibatasi Terigu Segitiga Biru 1kg (Tersisa untuk 24 paket)</p>
+</div>
+</div>
+<div class="text-right">
+<span class="font-title-md text-title-md font-extrabold text-secondary">24 Paket Siap</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="mt-space-lg pt-space-sm flex items-center gap-2 flex-wrap">
+<button class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-surface-container-low/90 hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold text-center transition-all" onclick="openEditModal('Paket Dapur Kenanga Hemat', 75000, 88000)" type="button">
+            Edit Komponen
+          </button>
+<button class="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-surface-container-low/90 hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold text-center transition-all" onclick="openPriceModal('Paket Dapur Kenanga Hemat', 75000)" type="button">
+            Ubah Harga Promo
+          </button>
+<button class="py-2 px-3 rounded-xl bg-secondary/10 hover:bg-secondary/20 text-secondary font-label-md text-label-md font-bold flex items-center justify-center gap-1 transition-all" onclick="openPreviewCustomer('dapur')" type="button">
+<span class="material-symbols-outlined text-[1.125rem]">smartphone</span>
+<span>Pratinjau Web</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Special Showcase: How Bundling Appears Next to the 7 Single Discounted Items -->
+<div class="rounded-2xl bg-surface-container-low/70 backdrop-blur-xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="space-y-0.5">
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">
+          Visualisasi Susunan Grid Promo di Web Pelanggan
+        </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          2 Paket Bundling Sembako menempati kartu porsi ganda di sebelah 7 sembako diskon tunggal (Beras Ramos Diskon, Telur Ayam Negeri, dll).
+        </p>
+</div>
+<div class="flex items-center gap-2 self-start sm:self-center">
+<span class="px-3 py-1 rounded-full bg-surface-container-lowest font-label-sm text-label-sm text-on-surface-variant shadow-sm">
+          Rasio Klik Bundling: <strong>41.2%</strong>
+</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-lowest font-label-sm text-label-sm text-on-surface-variant shadow-sm">
+          AOV Impact: <strong>+Rp 46.000</strong>
+</span>
+</div>
+</div>
+<!-- Mini Wireframe Strip -->
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-9 gap-3">
+<!-- 2 Bundling Slots -->
+<div class="col-span-2 p-3 rounded-xl bg-primary text-on-primary shadow-md flex flex-col justify-between">
+<div class="flex justify-between items-center">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-on-primary/20 font-bold">BUNDLING 01</span>
+<span class="material-symbols-outlined text-sm">open_in_new</span>
+</div>
+<div class="my-2">
+<p class="font-label-md text-label-md font-bold truncate">Paket Berkah Sembako</p>
+<p class="font-label-sm text-label-sm text-on-primary-container">Rp 149.000 (Hemat 12%)</p>
+</div>
+<span class="text-xs text-on-primary/80 font-medium">Slot Ganda Hero Promo</span>
+</div>
+<div class="col-span-2 p-3 rounded-xl bg-secondary text-on-secondary shadow-md flex flex-col justify-between">
+<div class="flex justify-between items-center">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-on-secondary/20 font-bold">BUNDLING 02</span>
+<span class="material-symbols-outlined text-sm">open_in_new</span>
+</div>
+<div class="my-2">
+<p class="font-label-md text-label-md font-bold truncate">Paket Dapur Kenanga</p>
+<p class="font-label-sm text-label-sm text-secondary-fixed">Rp 75.000 (Hemat 15%)</p>
+</div>
+<span class="text-xs text-on-secondary/80 font-medium">Slot Ganda Hero Promo</span>
+</div>
+<!-- 5 of the 7 Single Discounted items representational chips -->
+<div class="col-span-1 p-2 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between text-center">
+<span class="text-[0.6875rem] font-bold text-secondary">Diskon 8%</span>
+<span class="font-label-sm text-label-sm font-semibold truncate text-on-surface">Minyak 2L</span>
+<span class="text-[0.6875rem] text-primary font-bold">Rp 34.900</span>
+</div>
+<div class="col-span-1 p-2 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between text-center">
+<span class="text-[0.6875rem] font-bold text-secondary">Diskon 10%</span>
+<span class="font-label-sm text-label-sm font-semibold truncate text-on-surface">Telur 1kg</span>
+<span class="text-[0.6875rem] text-primary font-bold">Rp 27.500</span>
+</div>
+<div class="col-span-1 p-2 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between text-center">
+<span class="text-[0.6875rem] font-bold text-secondary">Diskon 5%</span>
+<span class="font-label-sm text-label-sm font-semibold truncate text-on-surface">Gula 1kg</span>
+<span class="text-[0.6875rem] text-primary font-bold">Rp 17.500</span>
+</div>
+<div class="col-span-1 p-2 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between text-center">
+<span class="text-[0.6875rem] font-bold text-secondary">Diskon 12%</span>
+<span class="font-label-sm text-label-sm font-semibold truncate text-on-surface">Terigu 1kg</span>
+<span class="text-[0.6875rem] text-primary font-bold">Rp 12.000</span>
+</div>
+<div class="col-span-1 p-2 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between text-center">
+<span class="text-[0.6875rem] font-bold text-secondary">+3 Lainnya</span>
+<span class="font-label-sm text-label-sm font-semibold truncate text-on-surface">Katalog</span>
+<span class="text-[0.6875rem] text-on-surface-variant font-medium">Flash Sale</span>
+</div>
+</div>
+</div>
+<!-- SLIDE-OVER DRAWER: Pembuat Paket Bundling Sembako -->
+<div class="fixed inset-0 bg-on-background/40 backdrop-blur-sm z-50 transition-opacity duration-300 opacity-0 pointer-events-none" id="drawerBackdrop">
+<div class="absolute right-0 top-0 bottom-0 w-full max-w-2xl bg-surface-container-lowest/95 backdrop-blur-3xl shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out overflow-hidden" id="drawerPanel">
+<!-- Drawer Header -->
+<div class="p-space-lg flex items-center justify-between bg-surface-container-low/60">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-bold">
+              BUILDER MODE
+            </span>
+<span class="text-xs text-on-surface-variant">AlfaShop Engine v2.4</span>
+</div>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">
+            Pembuat Paket Bundling Sembako
+          </h2>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors" id="btnCloseDrawer" type="button">
+<span class="material-symbols-outlined text-[1.5rem]">close</span>
+</button>
+</div>
+<!-- Drawer Scrollable Body -->
+<div class="flex-1 overflow-y-auto p-space-lg space-y-space-lg">
+<!-- Live Sync Guarantee Callout -->
+<div class="p-space-md rounded-xl bg-primary-fixed/40 flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[1.5rem]">cloud_sync</span>
+<div class="space-y-0.5">
+<p class="font-label-md text-label-md font-bold text-on-primary-fixed">Sinkronisasi Otomatis Promo Pelanggan</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Paket bundling ini akan otomatis menggantikan salah satu dari 2 slot promo bundling di frontend pelanggan serta memperbarui penghitungan kupon hemat.
+            </p>
+</div>
+</div>
+<!-- Section 1: Basic Information -->
+<div class="space-y-space-sm">
+<label class="block font-label-md text-label-md font-bold text-on-surface">
+            Nama Paket Bundling <span class="text-error">*</span>
+</label>
+<input class="w-full px-space-md py-2.5 rounded-xl bg-surface-container-low/70 focus:bg-surface-container-lowest text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-inner" id="inputBundleName" placeholder="Contoh: Paket Berkah Sembako Lengkap" type="text" value="Paket Sahur Praktis Kenanga"/>
+</div>
+<div class="space-y-space-sm">
+<label class="block font-label-md text-label-md font-bold text-on-surface">
+            Deskripsi Manfaat &amp; Target Pembeli
+          </label>
+<textarea class="w-full px-space-md py-2.5 rounded-xl bg-surface-container-low/70 focus:bg-surface-container-lowest text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-inner" placeholder="Tuliskan keuntungan paket bagi pembeli, misal: Lebih hemat untuk kebutuhan dapur mingguan..." rows="2">Kombinasi bahan sahur praktis berkualitas tinggi dengan beras pulen dan minyak kelapa sawit ganda.</textarea>
+</div>
+<!-- Section 2: Banner Photo Upload -->
+<div class="space-y-space-sm">
+<label class="block font-label-md text-label-md font-bold text-on-surface">
+            Upload Foto Banner Bundling
+          </label>
+<div class="rounded-2xl p-space-lg text-center bg-surface-container-low/40 hover:bg-surface-container-low/80 transition-all cursor-pointer group">
+<div class="flex flex-col items-center justify-center space-y-2">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[1.75rem]">add_photo_alternate</span>
+</div>
+<div>
+<p class="font-label-md text-label-md font-semibold text-on-surface">Klik untuk unggah banner atau seret file ke sini</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Rasio rekomendasi 4:3 atau 16:9 (Maks. 2MB PNG/JPG)</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 3: Dynamic Component Selector -->
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md font-bold text-on-surface">
+              Pilih Komponen Sembako dari Database
+            </label>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Toko Kenanga Live DB</span>
+</div>
+<div class="space-y-2" id="componentItemsContainer">
+<!-- Row 1 -->
+<div class="p-3 rounded-xl bg-surface-container-low/70 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 flex-1 min-w-0">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+<div class="truncate">
+<p class="font-label-md text-label-md font-bold text-on-surface truncate">Beras Ramos 5kg</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Rp 72.000 / sak</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Qty:</span>
+<input class="comp-qty w-16 px-2 py-1 rounded-lg bg-surface-container-lowest text-center font-bold font-body-sm text-body-sm text-on-surface outline-none" data-price="72000" max="10" min="1" onchange="calculateBundleTotal()" type="number" value="1"/>
+<button class="text-error hover:bg-error-container/30 p-1 rounded-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-base">delete</span>
+</button>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="p-3 rounded-xl bg-surface-container-low/70 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 flex-1 min-w-0">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+<div class="truncate">
+<p class="font-label-md text-label-md font-bold text-on-surface truncate">Minyak Tropical 2L</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Rp 37.500 / pouch</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Qty:</span>
+<input class="comp-qty w-16 px-2 py-1 rounded-lg bg-surface-container-lowest text-center font-bold font-body-sm text-body-sm text-on-surface outline-none" data-price="37500" max="10" min="1" onchange="calculateBundleTotal()" type="number" value="1"/>
+<button class="text-error hover:bg-error-container/30 p-1 rounded-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-base">delete</span>
+</button>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="p-3 rounded-xl bg-surface-container-low/70 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 flex-1 min-w-0">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+<div class="truncate">
+<p class="font-label-md text-label-md font-bold text-on-surface truncate">Gula Pasir Gulaku 1kg</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Rp 18.500 / bks</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Qty:</span>
+<input class="comp-qty w-16 px-2 py-1 rounded-lg bg-surface-container-lowest text-center font-bold font-body-sm text-body-sm text-on-surface outline-none" data-price="18500" max="10" min="1" onchange="calculateBundleTotal()" type="number" value="1"/>
+<button class="text-error hover:bg-error-container/30 p-1 rounded-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-base">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Add Sembako Selector Dropdown -->
+<div class="pt-2 flex gap-2">
+<select class="flex-1 px-3 py-2 rounded-xl bg-surface-container text-on-surface font-body-sm text-body-sm outline-none" id="selectNewProduct">
+<option value="17500|Indomie Goreng (5 Pcs)">Indomie Goreng 5 Pcs (+ Rp 17.500)</option>
+<option value="23000|Kecap Bango 550ml">Kecap Bango 550ml (+ Rp 23.000)</option>
+<option value="26000|Tepung Segitiga Biru 1kg (2 Bks)">Tepung Segitiga Biru 2 Bks (+ Rp 26.000)</option>
+<option value="7000|Garam Beryodium 250g (2 Bks)">Garam Beryodium 2 Bks (+ Rp 7.000)</option>
+</select>
+<button class="px-4 py-2 rounded-xl bg-surface-container-highest hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold transition-all" onclick="addComponentItem()" type="button">
+              + Tambah
+            </button>
+</div>
+</div>
+<!-- Section 4: Live Calculator Box (Glass Card) -->
+<div class="rounded-2xl bg-gradient-to-br from-surface-container-high/90 via-surface-container-low/95 to-surface-container-lowest p-space-lg shadow-lg space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[1.5rem]">auto_awesome</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Kalkulator Penghematan Realtime</h3>
+</div>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold">Auto Calculate</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant font-semibold">Total Harga Dasar Komponen</label>
+<div class="mt-1 p-2.5 rounded-xl bg-surface-container-lowest/80 text-on-surface font-title-md text-title-md font-bold" id="lblTotalBasePrice">
+                Rp 128.000
+              </div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant font-semibold">Tentukan Harga Promo Paket</label>
+<div class="relative mt-1">
+<span class="absolute left-3 top-2.5 text-on-surface-variant font-bold text-sm">Rp</span>
+<input class="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-container-lowest text-primary font-title-md text-title-md font-extrabold outline-none focus:ring-2 focus:ring-primary/40 shadow-inner" id="inputPromoPrice" oninput="calculateBundleTotal()" type="number" value="112000"/>
+</div>
+</div>
+</div>
+<!-- Highlight Savings Metric -->
+<div class="p-space-md rounded-xl bg-secondary/10 flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider">Diskon Yang Dilihat Pelanggan:</p>
+<p class="font-headline-sm text-headline-sm font-extrabold text-secondary mt-0.5" id="lblCustomerSavings">
+                Hemat Rp 16.000
+              </p>
+</div>
+<div class="text-right">
+<span class="px-3 py-1.5 rounded-full bg-secondary text-on-secondary font-headline-sm text-headline-sm font-extrabold" id="lblSavingsPercent">
+                12.5% OFF
+              </span>
+</div>
+</div>
+</div>
+<!-- Slot Replacement Choice -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md font-bold text-on-surface">Target Penempatan Slot Promo di Web Pelanggan</label>
+<div class="grid grid-cols-2 gap-space-sm">
+<label class="flex items-center gap-2 p-3 rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container">
+<input checked="" class="text-primary focus:ring-primary" name="target_slot" type="radio"/>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Gantikan Slot 01 (Paket Berkah)</span>
+</label>
+<label class="flex items-center gap-2 p-3 rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container">
+<input class="text-primary focus:ring-primary" name="target_slot" type="radio"/>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Gantikan Slot 02 (Paket Dapur)</span>
+</label>
+</div>
+</div>
+</div>
+<!-- Drawer Footer Action -->
+<div class="p-space-lg bg-surface-container-low/60 flex items-center justify-end gap-space-sm">
+<button class="px-space-md py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold transition-all" id="btnCancelDrawer" type="button">
+          Batal
+        </button>
+<button class="px-space-lg py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary/95 font-label-md text-label-md font-bold shadow-lg shadow-primary/25 transition-all transform hover:-translate-y-0.5 active:scale-95" onclick="saveAndPublishBundle()" type="button">
+          Simpan &amp; Tayangkan ke Web
+        </button>
+</div>
+</div>
+</div>
+<!-- MODAL: Panduan Kalkulasi Hemat -->
+<div class="fixed inset-0 bg-on-background/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity duration-300 opacity-0 pointer-events-none" id="modalGuide">
+<div class="w-full max-w-xl bg-surface-container-lowest/95 backdrop-blur-2xl rounded-2xl shadow-2xl p-space-lg space-y-space-md transform scale-95 transition-transform duration-300">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[1.5rem]">help</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Panduan Kalkulasi Hemat Bundling</h3>
+</div>
+<button class="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant" onclick="closeGuideModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="space-y-3 font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<p>
+          Bundling sembako di AlfaShop Toko Kenanga didesain untuk menaikkan <strong>Average Order Value (AOV)</strong> sekaligus mengurangi waktu pengemasan kurir.
+        </p>
+<div class="p-3 rounded-xl bg-surface-container-low space-y-1">
+<p class="font-label-md text-label-md font-bold text-on-surface">1. Batas Ambang Margin Aman:</p>
+<p class="text-sm">Rekomendasi diskon bundling adalah <strong>10% hingga 18%</strong> di bawah total akumulasi harga satuan ritel agar margin kotor tetap terjaga di atas 9.5%.</p>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low space-y-1">
+<p class="font-label-md text-label-md font-bold text-on-surface">2. Penghitungan Stok Otomatis (Bottleneck Logic):</p>
+<p class="text-sm">Sistem secara otomatis membaca stok gudang setiap komponen. Jika stok Minyak Tropical sisa 18 pcs, maka kuota Paket Berkah dibatasi maksimal 18 paket agar terhindar dari pesanan fiktif.</p>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low space-y-1">
+<p class="font-label-md text-label-md font-bold text-on-surface">3. Kuota Maksimal 2 Bundling:</p>
+<p class="text-sm">Web pelanggan secara eksklusif membatasi 2 slot hero bundling agar pembeli tidak bingung memilih (Analisis Hick's Law), dipadukan dengan 7 sembako diskon tunggal.</p>
+</div>
+</div>
+<div class="pt-2 flex justify-end">
+<button class="px-space-md py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold" onclick="closeGuideModal()" type="button">
+          Saya Mengerti
+        </button>
+</div>
+</div>
+</div>
+<!-- SIMPLE NOTIFICATION TOAST -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 p-4 rounded-xl bg-on-background text-surface shadow-2xl" id="toastNotification">
+<span class="material-symbols-outlined text-secondary-fixed">check_circle</span>
+<span class="font-label-md text-label-md font-semibold" id="toastMsg">Paket Bundling Berhasil Disinkronkan!</span>
+</div>
+</div>
+<script>
+  // DOM References
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const drawerPanel = document.getElementById('drawerPanel');
+  const btnOpenDrawer = document.getElementById('btnOpenDrawer');
+  const btnCloseDrawer = document.getElementById('btnCloseDrawer');
+  const btnCancelDrawer = document.getElementById('btnCancelDrawer');
+
+  const modalGuide = document.getElementById('modalGuide');
+  const btnGuideModal = document.getElementById('btnGuideModal');
+
+  // Drawer Controls
+  function openDrawer() {
+    drawerBackdrop.classList.remove('pointer-events-none');
+    drawerBackdrop.classList.remove('opacity-0');
+    drawerBackdrop.classList.add('opacity-100');
+    drawerPanel.classList.remove('translate-x-full');
+    drawerPanel.classList.add('translate-x-0');
+    calculateBundleTotal();
+  }
+
+  function closeDrawer() {
+    drawerBackdrop.classList.add('opacity-0');
+    drawerBackdrop.classList.add('pointer-events-none');
+    drawerPanel.classList.add('translate-x-full');
+    drawerPanel.classList.remove('translate-x-0');
+  }
+
+  btnOpenDrawer.addEventListener('click', openDrawer);
+  btnCloseDrawer.addEventListener('click', closeDrawer);
+  btnCancelDrawer.addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', (e) => {
+    if (e.target === drawerBackdrop) closeDrawer();
+  });
+
+  // Guide Modal Controls
+  function openGuideModal() {
+    modalGuide.classList.remove('pointer-events-none');
+    modalGuide.classList.remove('opacity-0');
+    modalGuide.classList.add('opacity-100');
+    modalGuide.firstElementChild.classList.remove('scale-95');
+    modalGuide.firstElementChild.classList.add('scale-100');
+  }
+
+  function closeGuideModal() {
+    modalGuide.classList.add('opacity-0');
+    modalGuide.classList.add('pointer-events-none');
+    modalGuide.firstElementChild.classList.add('scale-95');
+    modalGuide.firstElementChild.classList.remove('scale-100');
+  }
+
+  btnGuideModal.addEventListener('click', openGuideModal);
+
+  // Live Calculator Engine
+  function calculateBundleTotal() {
+    const qtyInputs = document.querySelectorAll('.comp-qty');
+    let totalNormal = 0;
+    
+    qtyInputs.forEach(input => {
+      const price = parseFloat(input.getAttribute('data-price')) || 0;
+      const qty = parseInt(input.value) || 1;
+      totalNormal += (price * qty);
+    });
+
+    const promoPriceInput = document.getElementById('inputPromoPrice');
+    let promoPrice = parseFloat(promoPriceInput.value) || 0;
+
+    if (promoPrice > totalNormal) {
+      promoPrice = totalNormal;
+      promoPriceInput.value = totalNormal;
+    }
+
+    const savings = totalNormal - promoPrice;
+    const percent = totalNormal > 0 ? ((savings / totalNormal) * 100).toFixed(1) : 0;
+
+    document.getElementById('lblTotalBasePrice').textContent = 'Rp ' + totalNormal.toLocaleString('id-ID');
+    document.getElementById('lblCustomerSavings').textContent = 'Hemat Rp ' + savings.toLocaleString('id-ID');
+    document.getElementById('lblSavingsPercent').textContent = percent + '% OFF';
+  }
+
+  // Add Dynamic Sembako Component
+  function addComponentItem() {
+    const select = document.getElementById('selectNewProduct');
+    const [price, name] = select.value.split('|');
+    const container = document.getElementById('componentItemsContainer');
+
+    const newRow = document.createElement('div');
+    newRow.className = 'p-3 rounded-xl bg-surface-container-low/70 flex items-center justify-between gap-3';
+    newRow.innerHTML = `
+      <div class="flex items-center gap-3 flex-1 min-w-0">
+        <span class="material-symbols-outlined text-primary">check_circle</span>
+        <div class="truncate">
+          <p class="font-label-md text-label-md font-bold text-on-surface truncate">${name}</p>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">Rp ${parseInt(price).toLocaleString('id-ID')} / satuan</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-label-sm text-label-sm text-on-surface-variant">Qty:</span>
+        <input type="number" value="1" min="1" max="10" class="comp-qty w-16 px-2 py-1 rounded-lg bg-surface-container-lowest text-center font-bold font-body-sm text-body-sm text-on-surface outline-none" data-price="${price}" onchange="calculateBundleTotal()">
+        <button type="button" onclick="this.parentElement.parentElement.remove(); calculateBundleTotal();" class="text-error hover:bg-error-container/30 p-1 rounded-lg transition-colors">
+          <span class="material-symbols-outlined text-base">delete</span>
+        </button>
+      </div>
+    `;
+    container.appendChild(newRow);
+    calculateBundleTotal();
+    showToast('Komponen ' + name + ' berhasil ditambahkan!');
+  }
+
+  // Toast Helper
+  function showToast(msg) {
+    const toast = document.getElementById('toastNotification');
+    const toastMsg = document.getElementById('toastMsg');
+    toastMsg.textContent = msg;
+    toast.classList.remove('translate-y-20', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+    setTimeout(() => {
+      toast.classList.add('translate-y-20', 'opacity-0');
+      toast.classList.remove('translate-y-0', 'opacity-100');
+    }, 3500);
+  }
+
+  // Save and Publish Mock
+  function saveAndPublishBundle() {
+    const name = document.getElementById('inputBundleName').value;
+    closeDrawer();
+    showToast(`"${name}" berhasil disimpan & tayang di grid promo pelanggan!`);
+  }
+
+  function openEditModal(name, promo, normal) {
+    openDrawer();
+    document.getElementById('inputBundleName').value = name;
+    document.getElementById('inputPromoPrice').value = promo;
+    calculateBundleTotal();
+  }
+
+  function openPriceModal(name, promo) {
+    const newPrice = prompt(`Masukkan Harga Promo Baru untuk "${name}":`, promo);
+    if (newPrice && !isNaN(newPrice)) {
+      showToast(`Harga "${name}" diperbarui ke Rp ${parseInt(newPrice).toLocaleString('id-ID')}`);
+    }
+  }
+
+  function openPreviewCustomer(type) {
+    showToast(`Pratinjau tampilan web pelanggan untuk paket ${type.toUpperCase()} dimuat!`);
+  }
+</script></main></div></body></html>

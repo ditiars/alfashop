@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/mysql"; // Path koneksi MySQL kamu
+import { query } from "@/lib/mysql";
+import { requireAdmin, normalizeWhatsApp } from "@/lib/auth";
+import { ensureSchema } from "@/lib/schema";
+import {
+  restoreOrderResourcesOnCancel,
+  sendWhatsAppMessage,
+} from "@/lib/order-helpers";
 
-export const dynamic = "force-dynamic"; // Cegah Next.js melakukan caching pada data ini
+export const dynamic = "force-dynamic";
 
-// METHOD GET: Mengambil daftar pesanan dan detail barangnya
 export async function GET(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
+    await ensureSchema();
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 
@@ -24,7 +33,7 @@ export async function GET(request: Request) {
       const order = pesananData[0];
       const detailData: any = await query(
         `
-        SELECT dp.pesanan_id, dp.jumlah as quantity, p.nama_produk as name, p.harga as price, p.gambar_url as gambar
+        SELECT dp.pesanan_id, dp.variasi_id, dp.nama_variasi, dp.jumlah as quantity, dp.subtotal, p.nama_produk as name, COALESCE(ROUND(dp.subtotal / NULLIF(dp.jumlah, 0)), p.harga) as price, p.gambar_url as gambar
         FROM detail_pesanan dp
         JOIN produk p ON dp.produk_id = p.id
         WHERE dp.pesanan_id = ?
@@ -36,19 +45,16 @@ export async function GET(request: Request) {
       return NextResponse.json(order);
     }
 
-    // 1. Ambil daftar pesanan dari database (kolom penting saja untuk performa maksimal)
     const pesananData: any = await query(
-      "SELECT id, nama_pelanggan, whatsapp, total_harga, potongan_harga, status, created_at FROM pesanan ORDER BY created_at DESC",
+      "SELECT id, user_id, nama_pelanggan, whatsapp, alamat, subtotal_produk, ongkir, total_harga, potongan_harga, kode_voucher, metode_pengiriman, metode_pembayaran, catatan, status, created_at FROM pesanan ORDER BY created_at DESC",
     );
 
-    // 2. Ambil detail pesanan dan gabungkan (JOIN) dengan tabel produk untuk dapat nama & harga
     const detailData: any = await query(`
-      SELECT dp.pesanan_id, dp.jumlah as quantity, p.nama_produk as name, p.harga as price 
+      SELECT dp.pesanan_id, dp.variasi_id, dp.nama_variasi, dp.jumlah as quantity, p.nama_produk as name, COALESCE(ROUND(dp.subtotal / NULLIF(dp.jumlah, 0)), p.harga) as price 
       FROM detail_pesanan dp
       JOIN produk p ON dp.produk_id = p.id
     `);
 
-    // 3. Gabungkan data detail ke dalam masing-masing pesanan menggunakan Map O(M) alih-alih O(N*M)
     const detailMap = new Map<number, any[]>();
     for (const d of detailData) {
       const list = detailMap.get(d.pesanan_id);
@@ -74,9 +80,12 @@ export async function GET(request: Request) {
   }
 }
 
-// METHOD PATCH: Untuk mengubah status pesanan (Menunggu -> Diproses -> Selesai)
 export async function PATCH(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
+    await ensureSchema();
     const { id, status } = await request.json();
 
     if (!id || !status) {
@@ -86,54 +95,127 @@ export async function PATCH(request: Request) {
       );
     }
 
-    // Update status di MySQL
-    await query("UPDATE pesanan SET status = ? WHERE id = ?", [status, id]);
-
-    // Kirim Notifikasi WA jika status Dikirim atau Siap Diambil
     const pesananRows: any = await query(
-      "SELECT nama_pelanggan, whatsapp FROM pesanan WHERE id = ?",
+      "SELECT id, user_id, nama_pelanggan, whatsapp, total_harga, kode_voucher, status FROM pesanan WHERE id = ?",
       [id],
     );
-    if (pesananRows.length > 0) {
-      const { nama_pelanggan, whatsapp } = pesananRows[0];
 
-      let pesanWA = "";
-      if (status.toLowerCase() === "dikirim") {
-        pesanWA = `Halo *${nama_pelanggan}*! 👋\n\nPesanan Anda dengan nomor *#ORD-${id.toString().padStart(4, "0")}* saat ini sedang **dalam perjalanan** dikirim oleh kurir ke alamat Anda.\n\nHarap tunggu kedatangan kurir kami ya. Terima kasih!`;
-      } else if (status.toLowerCase() === "siap diambil") {
-        pesanWA = `Halo *${nama_pelanggan}*! 👋\n\nPesanan Anda dengan nomor *#ORD-${id.toString().padStart(4, "0")}* sudah selesai disiapkan dan **siap untuk diambil** di toko.\n\nSilakan datang ke toko kami untuk mengambil pesanan Anda. Terima kasih!`;
-      }
+    if (pesananRows.length === 0) {
+      return NextResponse.json(
+        { error: "Pesanan tidak ditemukan" },
+        { status: 404 },
+      );
+    }
 
-      if (pesanWA && whatsapp) {
-        try {
-          const formData = new FormData();
-          formData.append("target", String(whatsapp));
-          formData.append("message", pesanWA);
-          formData.append("countryCode", "62");
-          formData.append("delay", "2");
+    const pesananSebelumnya = pesananRows[0];
+    const prevStatusLower = (pesananSebelumnya.status || "").trim().toLowerCase();
+    const nextStatusLower = status.trim().toLowerCase();
+    const { user_id, nama_pelanggan, whatsapp, total_harga, kode_voucher } =
+      pesananSebelumnya;
 
-          const fonnteRes = await fetch("https://api.fonnte.com/send", {
-            method: "POST",
-            headers: {
-              Authorization: process.env.FONNTE_TOKEN || "kPHFcZPkCqYqkF93hW1n",
-            },
-            body: formData,
-          });
-          const textRes = await fonnteRes.text();
-          let fonnteData;
-          try {
-            fonnteData = JSON.parse(textRes);
-          } catch(e) {
-            fonnteData = { textResponse: textRes };
-          }
-          console.log(
-            `=== Notifikasi WA [${status}] ke ${whatsapp} ===`,
-            fonnteData,
+    if (prevStatusLower === "dibatalkan" && nextStatusLower !== "dibatalkan") {
+      return NextResponse.json(
+        { error: "Pesanan yang sudah dibatalkan tidak dapat diubah lagi" },
+        { status: 400 },
+      );
+    }
+
+    if (nextStatusLower === "dibatalkan" && prevStatusLower === "selesai") {
+      return NextResponse.json(
+        { error: "Pesanan yang sudah selesai tidak dapat dibatalkan" },
+        { status: 400 },
+      );
+    }
+
+    await query("UPDATE pesanan SET status = ? WHERE id = ?", [status, id]);
+
+    // Kembalikan stok & voucher jika dibatalkan oleh admin
+    if (nextStatusLower === "dibatalkan" && prevStatusLower !== "dibatalkan") {
+      await restoreOrderResourcesOnCancel(Number(id), kode_voucher);
+    }
+
+    // LOGIKA POIN LOYALITAS OTOMATIS:
+    let poinDidapat = 0;
+    let saldoPoinTerbaru = 0;
+    let userPenerimaPoin: any = null;
+
+    if (nextStatusLower === "selesai") {
+      poinDidapat = Math.floor(Number(total_harga || 0) / 10000);
+
+      const cekRiwayatPoin: any = await query(
+        "SELECT id FROM riwayat_poin WHERE pesanan_id = ? LIMIT 1",
+        [id],
+      );
+
+      if (cekRiwayatPoin.length === 0 && poinDidapat > 0) {
+        if (user_id) {
+          const uById: any = await query(
+            "SELECT id, name, poin, total_poin_diperoleh FROM users WHERE id = ? LIMIT 1",
+            [user_id],
           );
-        } catch (fonnteErr) {
-          console.error("Error Kirim WA Fonnte:", fonnteErr);
+          if (uById.length > 0) {
+            userPenerimaPoin = uById[0];
+          }
+        }
+
+        if (!userPenerimaPoin) {
+          const cleanWA = normalizeWhatsApp(whatsapp);
+          if (cleanWA.length >= 8) {
+            const suffix9 = cleanWA.slice(-9);
+            const userRows: any = await query(
+              `SELECT id, name, poin, total_poin_diperoleh FROM users 
+               WHERE REPLACE(REPLACE(REPLACE(whatsapp, ' ', ''), '-', ''), '+', '') LIKE ? 
+               LIMIT 1`,
+              [`%${suffix9}%`],
+            );
+            if (userRows.length > 0) {
+              userPenerimaPoin = userRows[0];
+            }
+          }
+        }
+
+        if (userPenerimaPoin) {
+          saldoPoinTerbaru = (userPenerimaPoin.poin || 0) + poinDidapat;
+          const totalAkumulasiBaru =
+            (userPenerimaPoin.total_poin_diperoleh || 0) + poinDidapat;
+
+          await query(
+            "UPDATE users SET poin = ?, total_poin_diperoleh = ? WHERE id = ?",
+            [saldoPoinTerbaru, totalAkumulasiBaru, userPenerimaPoin.id],
+          );
+
+          await query(
+            "INSERT INTO riwayat_poin (user_id, pesanan_id, tipe, jumlah_poin, saldo_akhir, keterangan) VALUES (?, ?, 'masuk', ?, ?, ?)",
+            [
+              userPenerimaPoin.id,
+              id,
+              poinDidapat,
+              saldoPoinTerbaru,
+              `Dapat poin dari pesanan #ORD-${id.toString().padStart(4, "0")} (Belanja Rp ${Number(total_harga).toLocaleString("id-ID")})`,
+            ],
+          );
         }
       }
+    }
+
+    // Kirim Notifikasi WA
+    let pesanWA = "";
+    if (nextStatusLower === "dikirim") {
+      pesanWA = `Halo *${nama_pelanggan}*! 👋\n\nPesanan Anda dengan nomor *#ORD-${id.toString().padStart(4, "0")}* saat ini sedang **dalam perjalanan** dikirim oleh kurir ke alamat Anda.\n\nHarap tunggu kedatangan kurir kami ya. Terima kasih!`;
+    } else if (nextStatusLower === "siap diambil") {
+      pesanWA = `Halo *${nama_pelanggan}*! 👋\n\nPesanan Anda dengan nomor *#ORD-${id.toString().padStart(4, "0")}* sudah selesai disiapkan dan **siap untuk diambil** di toko.\n\nSilakan datang ke toko kami untuk mengambil pesanan Anda. Terima kasih!`;
+    } else if (nextStatusLower === "selesai") {
+      if (poinDidapat > 0 && userPenerimaPoin) {
+        pesanWA = `Halo *${nama_pelanggan}*! 🎉\n\nPesanan Anda *#ORD-${id.toString().padStart(4, "0")}* telah **SELESAI**.\n\n⭐ *Selamat! Anda mendapatkan +${poinDidapat} Poin Loyalitas AlfaShop* dari transaksi ini.\n💰 Saldo Poin Anda sekarang: *${saldoPoinTerbaru} Poin*.\n\nKumpulkan terus poin belanja Anda dan tukarkan dengan Voucher Belanja eksklusif di aplikasi AlfaShop! Terima kasih telah berbelanja bersama kami. 🙏`;
+      } else {
+        pesanWA = `Halo *${nama_pelanggan}*! 🎉\n\nPesanan Anda *#ORD-${id.toString().padStart(4, "0")}* telah **SELESAI**.\n\nTerima kasih telah berbelanja di AlfaShop! Semoga produk bermanfaat dan kami nantikan pesanan Anda berikutnya. 🙏`;
+      }
+    } else if (nextStatusLower === "dibatalkan" && prevStatusLower !== "dibatalkan") {
+      pesanWA = `Halo *${nama_pelanggan}*, mohon maaf pesanan *#ORD-${id.toString().padStart(4, "0")}* telah dibatalkan oleh admin toko. Jika menggunakan voucher, voucher Anda telah dikembalikan. Silakan hubungi admin jika ada pertanyaan.`;
+    }
+
+    if (pesanWA && normalizeWhatsApp(whatsapp)) {
+      await sendWhatsAppMessage(whatsapp, pesanWA);
     }
 
     return NextResponse.json({

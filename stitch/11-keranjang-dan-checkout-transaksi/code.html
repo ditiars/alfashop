@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_checkout" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#faf8ff;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;font-family:'Plus Jakarta Sans',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "secondary-container": "#7cf994", "surface-bright": "#faf8ff", "on-tertiary-container": "#fff7f1", "on-primary-fixed-variant": "#93000b", "primary-fixed-dim": "#ffb4ab", "outline": "#916f6b", "on-primary": "#ffffff", "surface": "#faf8ff", "surface-variant": "#dae2fd", "on-background": "#131b2e", "surface-container-highest": "#dae2fd", "tertiary": "#7f4f00", "surface-container-low": "#f2f3ff", "primary": "#b70011", "secondary": "#006e2d", "on-tertiary-fixed": "#2a1700", "on-surface": "#131b2e", "on-primary-container": "#fff6f5", "tertiary-fixed-dim": "#ffb95f", "primary-container": "#dc2626", "tertiary-container": "#a06500", "on-primary-fixed": "#410002", "on-error-container": "#93000a", "inverse-surface": "#283044", "outline-variant": "#e6bdb8", "inverse-primary": "#ffb4ab", "surface-container": "#eaedff", "surface-container-high": "#e2e7ff", "surface-tint": "#bf0715", "secondary-fixed-dim": "#62df7d", "surface-dim": "#d2d9f4", "inverse-on-surface": "#eef0ff", "background": "#faf8ff", "secondary-fixed": "#7ffc97", "on-surface-variant": "#5c403c", "tertiary-fixed": "#ffddb8", "on-tertiary-fixed-variant": "#653e00", "error": "#ba1a1a", "on-secondary-fixed": "#002109", "error-container": "#ffdad6", "primary-fixed": "#ffdad6", "surface-container-lowest": "#ffffff", "on-secondary": "#ffffff", "on-secondary-fixed-variant": "#005320", "on-secondary-container": "#007230", "on-tertiary": "#ffffff", "on-error": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-lg": "1rem", "space-xl": "1.5rem", "space-md": "0.75rem", "margin": "1rem", "space-xs": "0.25rem", "gutter": "0.75rem", "space-sm": "0.5rem" }, fontFamily: { "price-original": ["Plus Jakarta Sans"], "price-wholesale": ["Plus Jakarta Sans"], "headline-xl-mobile": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-xl": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "price-hero": ["Plus Jakarta Sans"] }, fontSize: { "price-original": ["11px", { "lineHeight": "14px", "letterSpacing": "0em", "fontWeight": "500" }], "price-wholesale": ["14px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "headline-xl-mobile": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "body-lg": ["15px", { "lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-sm": ["16px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "700" }], "headline-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "700" }], "headline-xl": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "price-hero": ["20px", { "lineHeight": "24px", "letterSpacing": "-0.02em", "fontWeight": "800" }] } } } };</script><style>body{min-height:max(884px,100dvh);}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col selection:bg-primary selection:text-on-primary"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="max-w-md mx-auto h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0"><a aria-label="Kembali ke Beranda" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-transform" data-path="beranda" href="/beranda"><span class="material-symbols-outlined text-[24px]">arrow_back</span></a><div class="flex flex-col min-w-0"><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">Keranjang &amp; Checkout</h1><span class="font-label-sm text-label-sm text-on-surface-variant truncate">AlfaShop Retail &amp; Grosir</span></div></div><div class="flex items-center gap-1 bg-surface-container-low px-2.5 py-1 rounded-full text-secondary shrink-0"><span class="material-symbols-outlined text-[16px]">verified_user</span><span class="font-label-sm text-label-sm font-semibold text-secondary">100% Aman</span></div></div></header><main class="flex-1 flex flex-col relative w-full max-w-md mx-auto px-margin pt-16 pb-28 bg-surface"><div class="flex flex-col w-full space-y-space-md">
+<!-- Toko Asal & Keamanan Sembako -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start justify-between gap-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">storefront</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">AlfaShop Kenanga</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              Toko Buka
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Jarak: 1.4 km • Siap Antar Kilat</p>
+</div>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded-lg shrink-0">
+<span class="material-symbols-outlined text-[16px] text-secondary">eco</span>
+<span class="font-label-sm text-label-sm text-secondary">Garansi Segar</span>
+</div>
+</div>
+<!-- Freshness & Protection Guarantee Strip -->
+<div class="bg-surface-container-low rounded-lg p-2.5 flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[18px] text-secondary shrink-0">verified</span>
+<span class="font-body-sm text-body-sm truncate">Segel higienis &amp; QC sembako ketat sebelum dikirim</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary shrink-0 font-semibold cursor-pointer">S&amp;K</span>
+</div>
+</section>
+<!-- Daftar Item Belanja (3 Item Sesuai PRD) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Item Belanja</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold">3 Jenis • 9 Barang</span>
+</div>
+<span class="font-label-md text-label-md text-primary cursor-pointer hover:underline">Tambah Barang</span>
+</div>
+<!-- Item 1: Minyak Bimoli (Wholesale Active) -->
+<div class="bg-surface-container-low rounded-xl p-space-sm space-y-2 relative" id="cart-item-bimoli">
+<div class="flex items-start gap-space-sm">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Bimoli 2 Liter pouch refill cooking oil pouch clean grocery packaging transparent vibrant warm retail pantry item" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBC99jRNpJXCNLvBlQdu88j09cT8rgxVMGqOfHV3SXiat4Xv-HyoHJMwnAvUovCJOf4-s628IpnOuX-wBO4NdFgcw80qjV7RzbUhxHDO8ro-X9m5DFKkfJa_pHPP-DG_MsJdknf_7dX3Ymts7Q2n85KZmTLnK6tOe8_0zPpswgt0SdhkUH4jLeXSUR_W4yNzfvVYRjhvCtQ-oJCVPq9BwLDHtAGrbv8llu1vW80psk"/>
+<span class="absolute top-1 left-1 bg-primary-container text-on-primary font-label-sm text-[9px] px-1.5 py-0.5 rounded-full shadow-sm">-9%</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<h2 class="font-headline-sm text-[14px] leading-tight text-on-surface line-clamp-2">Bimoli Spesial Pouch Refill 2L</h2>
+<button class="text-outline hover:text-error p-1 rounded-full hover:bg-surface-container transition-colors" title="Hapus Item" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+<!-- Wholesale Tier Active Badge -->
+<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[10px]">
+<span class="material-symbols-outlined text-[12px]">inventory_2</span>
+            Harga Grosir Aktif (Min. 6 Pcs)
+          </div>
+<div class="mt-1 flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-primary-container leading-none">Rp 35.000</span>
+<span class="font-price-original text-price-original text-outline line-through">Rp 38.500</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">/pouch</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 border-t-0 bg-surface-container-lowest/60 rounded-lg px-2.5 py-1.5">
+<span class="font-label-sm text-label-sm text-secondary font-bold">Hemat Rp 21.000 (Tier Grosir)</span>
+<div class="flex items-center gap-2 bg-surface-container rounded-lg p-0.5">
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface-container-lowest text-on-surface active:scale-95 shadow-xs font-bold text-sm" type="button">−</button>
+<span class="font-headline-sm text-headline-sm text-on-surface px-1 min-w-[20px] text-center">6</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-primary-container text-on-primary active:scale-95 shadow-xs font-bold text-sm" type="button">+</button>
+</div>
+</div>
+</div>
+<!-- Item 2: Beras Rojolele Super 5kg -->
+<div class="bg-surface-container-low rounded-xl p-space-sm space-y-2 relative" id="cart-item-beras">
+<div class="flex items-start gap-space-sm">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Premium quality 5kg sack of aromatic Rojolele Indonesian rice labeled with pristine grain graphic and authentic grocery seal" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCunXOXnVH_u9I4c4hA81tDceh__qQscDXOQtLstyvCynmYt20rSsjheL13Rwa-Bdt4Dn2iDAJtwElL4EX07wYKwMtdHghZ29ek08NLh_Urzy7sae0sFAbTwCzPAslI4amKINFyqVOJUXyPcjcZ705BjNGIASUNpU8ERJyL2aFlusqjrNMaxWX3SPAU-KADQaGk8J3P6mOKtk4kpeq1e9WnTSwFOWsuasZENhxS71s"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<h2 class="font-headline-sm text-[14px] leading-tight text-on-surface line-clamp-2">Beras Rojolele Super 5kg</h2>
+<button class="text-outline hover:text-error p-1 rounded-full hover:bg-surface-container transition-colors" title="Hapus Item" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Beras Pulen Grade A • Karung 5kg</p>
+<div class="mt-1 flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface leading-none">Rp 74.000</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">/karung</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 bg-surface-container-lowest/60 rounded-lg px-2.5 py-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Stok Tersedia di Toko</span>
+<div class="flex items-center gap-2 bg-surface-container rounded-lg p-0.5">
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface-container-lowest text-outline active:scale-95 shadow-xs font-bold text-sm" type="button">−</button>
+<span class="font-headline-sm text-headline-sm text-on-surface px-1 min-w-[20px] text-center">1</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-primary-container text-on-primary active:scale-95 shadow-xs font-bold text-sm" type="button">+</button>
+</div>
+</div>
+</div>
+<!-- Item 3: Gula Pasir Gulaku Tebu 1kg -->
+<div class="bg-surface-container-low rounded-xl p-space-sm space-y-2 relative" id="cart-item-gulaku">
+<div class="flex items-start gap-space-sm">
+<div class="relative w-20 h-20 rounded-lg overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Gulaku pure cane sugar premium green packaging 1kg pouch granulated crystalline cane sugar high key clean pantry product" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvk-3dgmAlO7YvzQjXYhsAVRq63zPuXzz2uDUTSLa4GHvejGboPAyOxb2iKXHJDaoAdNjR8IGEo__zhNOQBTk48iELude2kutKbYrlUfZe7D2Kr6j3Gf7Y5YWAJIL9xMDSz4YdfV4lpVpV6_udYMHCq2Zqe1eLkZaXFrN1IZBKtST7WXg20Yc4k3uf6yBLlxpd9gBo8eN9d41oL1_m3tJW16ZZAg7qVzcJ4SNLFhc"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<h2 class="font-headline-sm text-[14px] leading-tight text-on-surface line-clamp-2">Gula Pasir Gulaku Tebu 1kg</h2>
+<button class="text-outline hover:text-error p-1 rounded-full hover:bg-surface-container transition-colors" title="Hapus Item" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">Gula Kristal Tebu Alami</p>
+<div class="mt-1 flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface leading-none">Rp 17.500</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">x 2 = Rp 35.000</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 bg-surface-container-lowest/60 rounded-lg px-2.5 py-1.5">
+<span class="font-label-sm text-label-sm text-secondary font-medium">Beli ≥5 Pcs: Rp 16.500</span>
+<div class="flex items-center gap-2 bg-surface-container rounded-lg p-0.5">
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-surface-container-lowest text-on-surface active:scale-95 shadow-xs font-bold text-sm" type="button">−</button>
+<span class="font-headline-sm text-headline-sm text-on-surface px-1 min-w-[20px] text-center">2</span>
+<button class="w-7 h-7 flex items-center justify-center rounded-md bg-primary-container text-on-primary active:scale-95 shadow-xs font-bold text-sm" type="button">+</button>
+</div>
+</div>
+</div>
+<!-- Ringkasan Subtotal Produk -->
+<div class="bg-surface-container rounded-xl p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">shopping_basket</span>
+<span class="font-body-md text-body-md text-on-surface">Subtotal 3 Jenis (9 Barang)</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Rp 319.000</span>
+</div>
+</section>
+<!-- Metode Pengiriman (PRD Modul 4, UAT-03) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Metode Pemenuhan Pesanan</h2>
+<span class="font-label-sm text-label-sm text-secondary font-bold">UAT-03 Lolos Syarat</span>
+</div>
+<!-- Segmented Toggle Tabs -->
+<div class="grid grid-cols-2 p-1 bg-surface-container rounded-xl gap-1" role="tablist">
+<button aria-selected="true" class="py-2.5 px-3 rounded-lg bg-surface-container-lowest text-primary-container font-label-lg text-label-lg shadow-sm flex items-center justify-center gap-1.5 transition-all" id="tab-delivery" role="tab">
+<span class="material-symbols-outlined text-[18px]">local_shipping</span>
+<span>Antar Kurir AlfaShop</span>
+</button>
+<button aria-selected="false" class="py-2.5 px-3 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-1.5 transition-all" id="tab-pickup" role="tab">
+<span class="material-symbols-outlined text-[18px]">store</span>
+<span>Ambil di Toko</span>
+</button>
+</div>
+<!-- Delivery Detail Card -->
+<div class="space-y-space-sm">
+<!-- UAT-03 Min Order Validation Banner -->
+<div class="bg-secondary-container/40 rounded-xl p-space-sm flex items-center gap-2.5 text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<div class="min-w-0">
+<p class="font-label-md text-label-md font-bold text-secondary">Memenuhi Syarat Layanan Antar</p>
+<p class="font-body-sm text-[11px] text-on-secondary-variant leading-tight">Belanja Rp 319.000 sudah melampaui ketentuan minimum belanja Rp 150.000.</p>
+</div>
+</div>
+<!-- Alamat Pengantaran -->
+<div class="bg-surface-container-low rounded-xl p-space-sm space-y-2">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary-container">location_on</span>
+<span class="font-label-md text-label-md text-on-surface font-bold">Alamat Pengantaran Utama</span>
+<span class="bg-primary/10 text-primary font-label-sm text-[10px] px-1.5 py-0.2 rounded font-bold">Rumah</span>
+</div>
+<button class="font-label-sm text-label-sm text-primary font-bold hover:underline" type="button">Ganti</button>
+</div>
+<div>
+<p class="font-headline-sm text-[14px] text-on-surface">Budi Santoso <span class="font-body-sm text-on-surface-variant font-normal">(+62 812-3456-7890)</span></p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Jl. Kenanga No. 42, RT 03/RW 05, Sukajadi, Kota Bandung, Jawa Barat 40161</p>
+</div>
+<!-- Akurasi GPS Lock Sembako Delivery -->
+<div class="bg-surface-container-lowest rounded-lg p-2 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-secondary shrink-0">my_location</span>
+<div class="min-w-0">
+<span class="font-label-sm text-[11px] text-secondary font-bold block truncate">Titik Pin GPS Terkunci Akurat</span>
+<span class="font-body-sm text-[10px] text-outline block truncate">-6.90389, 107.61861 (Akurasi ±3m)</span>
+</div>
+</div>
+<button class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors shrink-0" type="button">
+            Ubah Pin
+          </button>
+</div>
+</div>
+<!-- Jadwal Pengiriman & Ongkir Flat -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Jadwal Pengiriman Pilihan</span>
+<span class="font-headline-sm text-[13px] text-on-surface block truncate">Hari Ini • Slot Sore (16:00 - 18:00 WIB)</span>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="font-label-sm text-[10px] text-on-surface-variant block">Tarif Flat Toko</span>
+<span class="font-headline-sm text-headline-sm text-primary-container font-bold">Rp 10.000</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Voucher Loyalitas & Promo Toko (PRD Modul 1.2 & Modul 5) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-tertiary-container" style="font-variation-settings: 'FILL' 1;">confirmation_number</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Voucher Loyalitas &amp; Promo</h2>
+</div>
+<button class="font-label-sm text-label-sm text-primary font-bold hover:underline" id="btn-change-voucher" type="button">
+        Ganti Voucher
+      </button>
+</div>
+<!-- Active Applied Loyalty Voucher -->
+<div class="bg-gradient-to-r from-surface-container-low to-surface-container rounded-xl p-space-sm space-y-2 relative overflow-hidden">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[11px] font-bold">
+            Silver Member
+          </span>
+<span class="font-headline-sm text-[13px] text-on-surface font-mono font-bold tracking-wider">ALFA-SLV-10K-9X8</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-bold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+          Terpasang
+        </span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<p class="font-body-sm text-[12px]">Potongan Rp 10.000 (Min. Belanja Rp 60.000 Tercapai)</p>
+<span class="font-headline-sm text-[13px] text-secondary font-bold">-Rp 10.000</span>
+</div>
+<!-- Input Promo Alternatif -->
+<div class="pt-2 flex items-center gap-2">
+<div class="relative flex-1">
+<input class="w-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm px-3 py-2 rounded-lg focus:outline-none placeholder:text-outline" placeholder="Punya kode promo lain?" type="text"/>
+</div>
+<button class="px-3 py-2 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold hover:bg-surface-container-highest transition-colors" type="button">
+          Terapkan
+        </button>
+</div>
+</div>
+<!-- Estimasi Perolehan Poin Member PRD Modul 1.2 -->
+<div class="bg-tertiary-fixed/30 rounded-xl p-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">stars</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-md text-label-md text-on-tertiary-fixed font-bold block">Reward Poin Belanja</span>
+<span class="font-body-sm text-[11px] text-on-tertiary-fixed-variant block">Kalkulasi 1 Poin per Rp 10.000 transaksi</span>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-lg text-label-lg font-extrabold shrink-0">
+        +31 Poin
+      </div>
+</div>
+</section>
+<!-- Metode Pembayaran (PRD Modul 4) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Metode Pembayaran</h2>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Bebas Biaya Admin</span>
+</div>
+<!-- Opsi Pembayaran List -->
+<div class="space-y-space-xs">
+<!-- QRIS Instan (Terpilih) -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low cursor-pointer transition-all hover:bg-surface-container">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary-container shadow-xs shrink-0">
+<span class="material-symbols-outlined text-[24px]">qr_code_2</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-[14px] text-on-surface">QRIS Instan</span>
+<span class="bg-secondary-container text-on-secondary-container font-label-sm text-[9px] px-1.5 py-0.2 rounded font-bold">Otomatis Verifikasi</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant truncate">GoPay, OVO, ShopeePay, Dana, BCA Mobile</p>
+</div>
+</div>
+<div class="flex items-center">
+<span class="w-5 h-5 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
+<span class="w-2 h-2 rounded-full bg-on-primary"></span>
+</span>
+</div>
+</label>
+<!-- Virtual Account -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-all">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[22px]">account_balance</span>
+</div>
+<div class="min-w-0">
+<span class="font-headline-sm text-[14px] text-on-surface">Transfer Virtual Account</span>
+<p class="font-body-sm text-[11px] text-on-surface-variant truncate">BCA, Mandiri, BRI, BNI (Konfirmasi Otomatis)</p>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center"></div>
+</label>
+<!-- COD / Bayar Tunai -->
+<label class="flex items-center justify-between p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-all">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[22px]">payments</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-[14px] text-on-surface">COD (Bayar Tunai ke Kurir)</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant truncate">Bayar saat sembako tiba di tempat Anda</p>
+</div>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface-container flex items-center justify-center"></div>
+</label>
+</div>
+</section>
+<!-- Ringkasan Rincian Pembayaran Lengkap -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm" id="payment-summary-card">
+<div class="flex items-center justify-between pb-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Rincian Pembayaran</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">AlfaShop Retail • Grosir</span>
+</div>
+<div class="space-y-2 text-on-surface">
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface-variant">Subtotal Produk (9 Barang)</span>
+<span class="font-medium text-on-surface">Rp 319.000</span>
+</div>
+<div class="flex items-center justify-between font-body-md text-body-md text-secondary">
+<span class="flex items-center gap-1">
+<span>Hemat Grosir Bimoli (6 Pouch)</span>
+<span class="material-symbols-outlined text-[15px]">high_res</span>
+</span>
+<span class="font-bold">-Rp 21.000</span>
+</div>
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface-variant">Ongkos Kirim Kurir AlfaShop</span>
+<span class="font-medium text-on-surface">Rp 10.000</span>
+</div>
+<div class="flex items-center justify-between font-body-md text-body-md text-secondary">
+<span class="flex items-center gap-1">
+<span>Voucher Member (ALFA-SLV-10K-9X8)</span>
+<span class="material-symbols-outlined text-[15px]">verified</span>
+</span>
+<span class="font-bold">-Rp 10.000</span>
+</div>
+<div class="flex items-center justify-between font-body-md text-body-md">
+<span class="text-on-surface-variant">Biaya Layanan &amp; Penanganan</span>
+<span class="font-medium text-on-surface">Rp 1.000</span>
+</div>
+<div class="pt-2.5 mt-2 bg-surface-container-low p-space-sm rounded-xl flex items-center justify-between">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface block">Total Pembayaran</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">Termasuk PPN &amp; seluruh diskon</span>
+</div>
+<div class="text-right">
+<span class="font-headline-lg text-headline-lg text-primary-container block font-extrabold leading-tight">Rp 319.000</span>
+</div>
+</div>
+<!-- Badge Total Hemat -->
+<div class="bg-secondary-container/30 rounded-lg p-2.5 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[18px]">celebration</span>
+<span class="font-label-md text-label-md font-bold">Total Anda Hemat Transaksi Ini:</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-secondary font-extrabold">Rp 31.000 🎉</span>
+</div>
+</div>
+</section>
+<!-- Interactive Modal / Slide-up Sheet: Daftar Voucher Saya (Hidden by default) -->
+<div aria-modal="true" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center hidden" id="voucher-modal" role="dialog">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-t-2xl p-space-md space-y-space-md shadow-2xl max-h-[707px] overflow-y-auto">
+<div class="flex items-center justify-between pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">local_offer</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Pilih Voucher Belanja</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors" id="btn-close-voucher-modal" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Voucher Option 1 (Active) -->
+<div class="bg-surface-container-low p-space-sm rounded-xl space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[10px] font-bold">Silver Loyalty</span>
+<span class="font-label-sm text-secondary font-bold">Sedang Dipakai</span>
+</div>
+<p class="font-headline-sm text-[14px] text-on-surface">Diskon Belanja Rp 10.000</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant">Min. transaksi Rp 60.000 • Berlaku hingga 31 Des 2025</p>
+</div>
+<!-- Voucher Option 2 -->
+<div class="bg-surface-container p-space-sm rounded-xl space-y-1.5 cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-bold">Gratis Ongkir</span>
+<button class="font-label-sm text-primary font-bold hover:underline" type="button">Pakai Ini</button>
+</div>
+<p class="font-headline-sm text-[14px] text-on-surface">Potongan Ongkos Kirim Rp 10.000</p>
+<p class="font-body-sm text-[11px] text-on-surface-variant">Min. belanja sembako Rp 200.000 • Khusus area Bandung</p>
+</div>
+<button class="w-full h-11 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl flex items-center justify-center active:scale-[0.98] transition-transform" id="btn-done-voucher" type="button">
+        Tutup &amp; Terapkan
+      </button>
+</div>
+</div>
+<script>
+    (function() {
+      // Sync bottom action bar in shell with calculation
+      const totalDisplay = document.getElementById('checkout-total-display');
+      if (totalDisplay) {
+        totalDisplay.textContent = 'Rp 319.000';
+      }
+
+      // Fulfillment Tab Toggle
+      const tabDelivery = document.getElementById('tab-delivery');
+      const tabPickup = document.getElementById('tab-pickup');
+      if (tabDelivery && tabPickup) {
+        tabPickup.addEventListener('click', function() {
+          tabPickup.classList.add('bg-surface-container-lowest', 'text-primary-container', 'shadow-sm');
+          tabPickup.classList.remove('text-on-surface-variant');
+          tabPickup.setAttribute('aria-selected', 'true');
+
+          tabDelivery.classList.remove('bg-surface-container-lowest', 'text-primary-container', 'shadow-sm');
+          tabDelivery.classList.add('text-on-surface-variant');
+          tabDelivery.setAttribute('aria-selected', 'false');
+        });
+
+        tabDelivery.addEventListener('click', function() {
+          tabDelivery.classList.add('bg-surface-container-lowest', 'text-primary-container', 'shadow-sm');
+          tabDelivery.classList.remove('text-on-surface-variant');
+          tabDelivery.setAttribute('aria-selected', 'true');
+
+          tabPickup.classList.remove('bg-surface-container-lowest', 'text-primary-container', 'shadow-sm');
+          tabPickup.classList.add('text-on-surface-variant');
+          tabPickup.setAttribute('aria-selected', 'false');
+        });
+      }
+
+      // Voucher Modal Handlers
+      const voucherModal = document.getElementById('voucher-modal');
+      const openVoucherBtn = document.getElementById('btn-change-voucher');
+      const closeVoucherBtn = document.getElementById('btn-close-voucher-modal');
+      const doneVoucherBtn = document.getElementById('btn-done-voucher');
+
+      if (openVoucherBtn && voucherModal) {
+        openVoucherBtn.addEventListener('click', function() {
+          voucherModal.classList.remove('hidden');
+        });
+      }
+
+      if (closeVoucherBtn && voucherModal) {
+        closeVoucherBtn.addEventListener('click', function() {
+          voucherModal.classList.add('hidden');
+        });
+      }
+
+      if (doneVoucherBtn && voucherModal) {
+        doneVoucherBtn.addEventListener('click', function() {
+          voucherModal.classList.add('hidden');
+        });
+      }
+
+      // Smooth scroll to breakdown on bottom bar trigger
+      const breakdownTrigger = document.getElementById('checkout-breakdown-trigger');
+      const summaryCard = document.getElementById('payment-summary-card');
+      if (breakdownTrigger && summaryCard) {
+        breakdownTrigger.addEventListener('click', function() {
+          summaryCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      }
+    })();
+  </script>
+</div></main><aside aria-label="Checkout Summary and Action Bar" class="fixed bottom-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe"><div class="max-w-md mx-auto px-margin py-space-sm flex items-center justify-between gap-space-md"><div class="flex flex-col min-w-0 cursor-pointer" id="checkout-breakdown-trigger"><button aria-expanded="false" aria-haspopup="dialog" class="flex items-center gap-1 text-left text-on-surface-variant hover:text-on-surface transition-colors py-0.5" type="button"><span class="font-label-sm text-label-sm">Total Pembayaran</span><span class="material-symbols-outlined text-[16px] text-outline">keyboard_arrow_up</span></button><span class="font-headline-md text-headline-md text-primary-container leading-none truncate" id="checkout-total-display">Rp 0</span></div><button class="flex-1 h-12 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all hover:bg-primary" id="checkout-submit-btn" type="button"><span class="material-symbols-outlined text-[20px]">lock</span><span>Buat Pesanan Sekarang</span></button></div></aside></body></html>

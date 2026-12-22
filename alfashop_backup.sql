@@ -228,7 +228,7 @@ CREATE TABLE `pesanan` (
   KEY `idx_pesanan_created_at` (`created_at`),
   KEY `idx_pesanan_status_updated` (`status`,`updated_at`),
   KEY `idx_pesanan_whatsapp` (`whatsapp`)
-) ENGINE=InnoDB AUTO_INCREMENT=4412 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4413 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -279,6 +279,70 @@ INSERT INTO `produk` VALUES (1,'Beras Gandrung berat 5kg Rp 103.000,00','Beras &
 UNLOCK TABLES;
 
 --
+-- Table structure for table `reward_poin`
+--
+
+DROP TABLE IF EXISTS `reward_poin`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `reward_poin` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nama_reward` varchar(255) NOT NULL,
+  `deskripsi` text DEFAULT NULL,
+  `poin_dibutuhkan` int(11) NOT NULL,
+  `tipe_diskon` enum('nominal','persen') NOT NULL DEFAULT 'nominal',
+  `nilai_diskon` int(11) NOT NULL,
+  `min_belanja` int(11) DEFAULT 0,
+  `max_diskon` int(11) DEFAULT NULL,
+  `masa_berlaku_hari` int(11) DEFAULT 30,
+  `aktif` tinyint(1) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `reward_poin`
+--
+
+LOCK TABLES `reward_poin` WRITE;
+/*!40000 ALTER TABLE `reward_poin` DISABLE KEYS */;
+INSERT INTO `reward_poin` VALUES (1,'Voucher Belanja Rp 5.000','Potongan Rp 5.000 untuk belanja min. Rp 35.000',50,'nominal',5000,35000,NULL,30,1,'2026-11-22 08:04:48'),(2,'Voucher Belanja Rp 10.000','Potongan Rp 10.000 untuk belanja min. Rp 60.000',100,'nominal',10000,60000,NULL,30,1,'2026-11-22 08:04:48'),(3,'Voucher Diskon 10%','Diskon 10% (Maks. Rp 20.000) untuk belanja min. Rp 50.000',150,'persen',10,50000,20000,30,1,'2026-11-22 08:04:48'),(4,'Voucher Belanja Rp 25.000','Potongan Rp 25.000 untuk belanja min. Rp 120.000',200,'nominal',25000,120000,NULL,30,1,'2026-11-22 08:04:48'),(5,'Voucher Super Hemat Rp 50.000','Potongan Rp 50.000 untuk belanja min. Rp 200.000',400,'nominal',50000,200000,NULL,30,1,'2026-11-22 08:04:48');
+/*!40000 ALTER TABLE `reward_poin` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `riwayat_poin`
+--
+
+DROP TABLE IF EXISTS `riwayat_poin`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `riwayat_poin` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `pesanan_id` int(11) DEFAULT NULL,
+  `tipe` enum('masuk','keluar') NOT NULL,
+  `jumlah_poin` int(11) NOT NULL,
+  `saldo_akhir` int(11) NOT NULL,
+  `keterangan` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `riwayat_poin`
+--
+
+LOCK TABLES `riwayat_poin` WRITE;
+/*!40000 ALTER TABLE `riwayat_poin` DISABLE KEYS */;
+INSERT INTO `riwayat_poin` VALUES (1,2,NULL,'masuk',1164,1164,'Akumulasi poin dari 170 pesanan belanja selesai','2026-11-22 08:04:48'),(2,2,NULL,'keluar',50,1114,'Tukar reward: Voucher Belanja Rp 5.000 (Kode: POIN-5K-R4EI)','2026-11-22 08:16:05'),(3,2,4412,'masuk',10,1124,'Dapat poin dari pesanan #ORD-4412 (Belanja Rp 100.000)','2026-11-22 08:16:20');
+/*!40000 ALTER TABLE `riwayat_poin` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `users`
 --
 
@@ -293,6 +357,8 @@ CREATE TABLE `users` (
   `password` varchar(255) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `role` enum('admin','pelanggan') DEFAULT 'pelanggan',
+  `poin` int(11) NOT NULL DEFAULT 0,
+  `total_poin_diperoleh` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -304,7 +370,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (2,'Aska Dafia Ramadhani','ramadhanidafian5@gmail.com','62 813-2913-732','$2b$10$ltUD9PLL/ABEGYj.2JQB1OzQXwot/k266U92hqAp6rcXMVn0fEG6q','2026-05-14 06:36:17','pelanggan'),(3,'Anis Nur Aini','admin@alfashop.com','087728450708','$2b$10$gv0xvI9tp/vzFhdGomUFP.EFsoSggMqZLcW2H9Kb1PGsT6hdkrd/e','2026-06-01 15:15:22','admin');
+INSERT INTO `users` VALUES (2,'Aska Dafia Ramadhani','ramadhanidafian5@gmail.com','62 813-2913-732','$2b$10$ltUD9PLL/ABEGYj.2JQB1OzQXwot/k266U92hqAp6rcXMVn0fEG6q','2026-05-14 06:36:17','pelanggan',1124,1174),(3,'Anis Nur Aini','admin@alfashop.com','087728450708','$2b$10$gv0xvI9tp/vzFhdGomUFP.EFsoSggMqZLcW2H9Kb1PGsT6hdkrd/e','2026-06-01 15:15:22','admin',0,0);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -371,6 +437,44 @@ LOCK TABLES `voucher` WRITE;
 /*!40000 ALTER TABLE `voucher` DISABLE KEYS */;
 /*!40000 ALTER TABLE `voucher` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `voucher_pelanggan`
+--
+
+DROP TABLE IF EXISTS `voucher_pelanggan`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `voucher_pelanggan` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `reward_id` int(11) DEFAULT NULL,
+  `kode_voucher` varchar(50) NOT NULL,
+  `tipe_diskon` enum('nominal','persen') NOT NULL,
+  `nilai_diskon` int(11) NOT NULL,
+  `min_belanja` int(11) DEFAULT 0,
+  `max_diskon` int(11) DEFAULT NULL,
+  `sudah_dipakai` tinyint(1) DEFAULT 0,
+  `pesanan_id` int(11) DEFAULT NULL,
+  `berlaku_sampai` datetime NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `kode_voucher` (`kode_voucher`),
+  KEY `user_id` (`user_id`),
+  KEY `kode_voucher_2` (`kode_voucher`),
+  KEY `sudah_dipakai` (`sudah_dipakai`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `voucher_pelanggan`
+--
+
+LOCK TABLES `voucher_pelanggan` WRITE;
+/*!40000 ALTER TABLE `voucher_pelanggan` DISABLE KEYS */;
+INSERT INTO `voucher_pelanggan` VALUES (1,2,1,'POIN-5K-R4EI','nominal',5000,35000,NULL,0,NULL,'2026-12-22 08:16:05','2026-11-22 08:16:05');
+/*!40000 ALTER TABLE `voucher_pelanggan` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -381,4 +485,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-30 22:48:14
+-- Dump completed on 2026-11-22 15:16:25

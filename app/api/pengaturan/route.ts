@@ -1,22 +1,62 @@
 import { NextResponse } from "next/server";
-import { query } from "@/lib/mysql"; // Sesuaikan path MySQL kamu
+import { query } from "@/lib/mysql";
+import { ensureSchema } from "@/lib/schema";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET() {
   try {
-    // Mengambil status toko dan ongkir dari tabel pengaturan (id = 1)
+    await ensureSchema();
     const pengaturan: any = await query(
-      "SELECT is_open, ongkir FROM pengaturan WHERE id = 1",
+      "SELECT * FROM pengaturan WHERE id = 1 LIMIT 1",
     );
 
-    // Default anggap toko buka (true) dan ongkir 0 jika tabel masih kosong
-    const isOpen =
-      pengaturan.length > 0 ? Boolean(pengaturan[0].is_open) : true;
-    const ongkir = pengaturan.length > 0 ? Number(pengaturan[0].ongkir) : 0;
+    const row = pengaturan?.[0];
+    const isOpen = row ? Boolean(row.is_open) : true;
+    const ongkir = row ? Number(row.ongkir ?? row.ongkir_standar ?? 0) : 0;
+    const minBelanjaKurir =
+      row?.min_belanja_kurir !== undefined && row?.min_belanja_kurir !== null
+        ? Number(row.min_belanja_kurir)
+        : 150000;
+    const namaToko = row?.nama_toko || "AlfaShop";
+    const alamatToko =
+      row?.alamat_toko ||
+      "Jalan pasewaran, Krajan, Watukebo, wongsorejo, Banyuwangi";
 
-    return NextResponse.json({ isOpen, ongkir });
+    return NextResponse.json(
+      {
+        isOpen,
+        is_open: isOpen,
+        ongkir,
+        min_belanja_kurir: minBelanjaKurir,
+        nama_toko: namaToko,
+        alamat_toko: alamatToko,
+        no_rekening: row?.no_rekening || "",
+        nama_bank: row?.nama_bank || "",
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      },
+    );
   } catch (error: any) {
     console.error("Error cek status toko:", error.message);
-    // Jika database error, asumsikan toko tutup demi keamanan dan ongkir 0
-    return NextResponse.json({ isOpen: false, ongkir: 0 });
+    return NextResponse.json(
+      {
+        isOpen: false,
+        is_open: false,
+        ongkir: 0,
+        min_belanja_kurir: 150000,
+        nama_toko: "AlfaShop",
+        alamat_toko: "Jalan pasewaran, Krajan, Watukebo, wongsorejo, Banyuwangi",
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      },
+    );
   }
 }

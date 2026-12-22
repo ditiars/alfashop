@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET() {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const batalTerbaru: any = await query(
       'SELECT id, nama_pelanggan, total_harga, updated_at FROM pesanan WHERE status = "Dibatalkan" ORDER BY updated_at DESC LIMIT 1',
     );

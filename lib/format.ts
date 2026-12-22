@@ -51,7 +51,7 @@ export const generateReceiptText = (
 
   const header = `================================
         ALFASHOP
-Jl. pasewaran, watukebo, wongsorejo, banyuwangi
+Jalan pasewaran, Krajan, Watukebo, wongsorejo, Banyuwangi
     ${trxId}
   ${dateStr}
 ================================

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   AreaChart,
   Area,
@@ -40,14 +41,21 @@ export default function LaporanAdminPage() {
 
   useEffect(() => {
     setIsMounted(true);
-    fetchData();
     handleQuickFilter("7 Hari Terakhir");
   }, []);
 
-  const fetchData = async () => {
+  useEffect(() => {
+    fetchData(appliedStartDate, appliedEndDate);
+  }, [appliedStartDate, appliedEndDate]);
+
+  const fetchData = async (start = "", end = "") => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/admin/laporan");
+      const qs =
+        start && end
+          ? `?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`
+          : "";
+      const res = await fetch(`/api/admin/laporan${qs}`);
       if (!res.ok) throw new Error("Gagal mengambil data laporan");
       const data = await res.json();
       if (Array.isArray(data)) {
@@ -139,17 +147,55 @@ export default function LaporanAdminPage() {
     return true;
   });
 
-  // KPI Calculations
-  const omzetHariIni = semuaPesanan
-    .filter((p) => new Date(p.created_at).toDateString() === now.toDateString())
-    .reduce((acc, curr) => acc + curr.total_harga, 0);
+  // KPI Calculations (dinamis sesuai rentang tanggal & perbandingan riil periode sebelumnya)
+  const omzetPeriode = dataTampil.reduce((acc, curr) => acc + Number(curr.total_harga || 0), 0);
   const totalOrders = dataTampil.length;
   const avgOrderValue =
-    totalOrders > 0
-      ? dataTampil.reduce((acc, curr) => acc + curr.total_harga, 0) /
-        totalOrders
-      : 0;
+    totalOrders > 0 ? omzetPeriode / totalOrders : 0;
   const activeCustomers = new Set(dataTampil.map((p) => p.nama_pelanggan)).size;
+
+  // Hitung data periode sebelumnya untuk perbandingan tren yang riil
+  let prevOrders: any[] = [];
+  if (appliedStartDate && appliedEndDate) {
+    const startMs = new Date(appliedStartDate).setHours(0, 0, 0, 0);
+    const endMs = new Date(appliedEndDate).setHours(23, 59, 59, 999);
+    const spanMs = Math.max(24 * 60 * 60 * 1000, endMs - startMs + 1);
+    const prevStartMs = startMs - spanMs;
+    const prevEndMs = startMs - 1;
+    prevOrders = semuaPesanan.filter((o) => {
+      const t = new Date(o.created_at).getTime();
+      return t >= prevStartMs && t <= prevEndMs;
+    });
+  } else {
+    const todayStart = new Date(now).setHours(0, 0, 0, 0);
+    const yesterdayStart = todayStart - 24 * 60 * 60 * 1000;
+    prevOrders = semuaPesanan.filter((o) => {
+      const t = new Date(o.created_at).getTime();
+      return t >= yesterdayStart && t < todayStart;
+    });
+  }
+
+  const prevOmzet = prevOrders.reduce((acc, curr) => acc + Number(curr.total_harga || 0), 0);
+  const prevTotalOrders = prevOrders.length;
+  const prevAvgOrderValue = prevTotalOrders > 0 ? prevOmzet / prevTotalOrders : 0;
+  const prevActiveCustomers = new Set(prevOrders.map((p) => p.nama_pelanggan)).size;
+
+  const calcGrowth = (curr: number, prev: number) => {
+    if (prev <= 0) {
+      return { pct: curr > 0 ? 100 : 0, isUp: curr >= 0, hasBase: false };
+    }
+    const raw = ((curr - prev) / prev) * 100;
+    return {
+      pct: Math.abs(Math.round(raw * 10) / 10),
+      isUp: raw >= 0,
+      hasBase: true,
+    };
+  };
+
+  const growthOmzet = calcGrowth(omzetPeriode, prevOmzet);
+  const growthOrders = calcGrowth(totalOrders, prevTotalOrders);
+  const growthAvg = calcGrowth(avgOrderValue, prevAvgOrderValue);
+  const growthCustomers = calcGrowth(activeCustomers, prevActiveCustomers);
 
   const generateChartData = () => {
     const dataTerurut = [...dataTampil].reverse();
@@ -201,7 +247,7 @@ export default function LaporanAdminPage() {
   };
 
   return (
-    <main className="flex-1 px-6 md:px-12 py-8 w-full max-w-[1440px] mx-auto flex flex-col gap-6 font-body-md text-admin-on-surface">
+    <div className="w-full max-w-7xl mx-auto flex flex-col gap-6 font-body-md text-admin-on-surface">
       {/* Page Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4">
         <div>
@@ -221,8 +267,8 @@ export default function LaporanAdminPage() {
       </div>
 
       {/* Date Range Filter Panel (Premium Redesign) */}
-      <div className="bg-[#1A2421]/80 backdrop-blur-xl border border-admin-outline-variant/20 p-5 rounded-2xl flex flex-col xl:flex-row justify-between items-start xl:items-center gap-5 shadow-lg relative overflow-hidden group">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-admin-primary-container/5 rounded-full -mr-32 -mt-32 blur-3xl transition-opacity opacity-50 group-hover:opacity-100"></div>
+      <div className="bg-white/95 backdrop-blur-2xl border border-[#c3c6d7]/40 p-5 rounded-2xl flex flex-col xl:flex-row justify-between items-start xl:items-center gap-5 shadow-sm relative overflow-hidden group">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-admin-primary/5 rounded-full -mr-32 -mt-32 blur-3xl pointer-events-none"></div>
 
         {/* Quick Filters */}
         <div className="flex flex-col gap-2 z-10 w-full xl:w-auto">
@@ -242,8 +288,8 @@ export default function LaporanAdminPage() {
                 onClick={() => handleQuickFilter(filter)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 border ${
                   activeQuickFilter === filter
-                    ? "bg-gradient-to-r from-admin-primary-container to-admin-primary border-transparent text-[#1A2421] shadow-md transform scale-[1.02]"
-                    : "bg-admin-surface-container border-admin-outline-variant/20 text-admin-on-surface hover:border-admin-primary/50 hover:bg-admin-surface-bright"
+                    ? "bg-[#004ac6] border-transparent text-white shadow-md transform scale-[1.02]"
+                    : "bg-white border-[#c3c6d7]/40 text-admin-on-surface hover:border-admin-primary/50 hover:bg-[#eaedff]"
                 }`}
               >
                 {filter}
@@ -258,7 +304,7 @@ export default function LaporanAdminPage() {
             Atau Pilih Rentang Kustom
           </span>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center bg-admin-surface-container rounded-xl border border-admin-outline-variant/20 p-1 focus-within:border-admin-primary/50 focus-within:ring-1 focus-within:ring-admin-primary/50 transition-all">
+            <div className="flex items-center bg-[#f2f3ff] rounded-xl border border-[#c3c6d7]/40 p-1 focus-within:border-admin-primary/50 focus-within:ring-1 focus-within:ring-admin-primary/50 transition-all">
               <div className="px-3 text-admin-on-surface-variant flex items-center justify-center">
                 <Calendar size={16} />
               </div>
@@ -266,14 +312,13 @@ export default function LaporanAdminPage() {
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="bg-transparent py-1.5 pr-3 text-sm font-semibold text-admin-on-surface focus:outline-none w-[130px] sm:w-auto color-scheme-dark"
-                style={{ colorScheme: "dark" }}
+                className="bg-transparent py-1.5 pr-3 text-sm font-semibold text-admin-on-surface focus:outline-none w-[130px] sm:w-auto"
               />
             </div>
 
             <span className="text-admin-on-surface-variant font-medium">-</span>
 
-            <div className="flex items-center bg-admin-surface-container rounded-xl border border-admin-outline-variant/20 p-1 focus-within:border-admin-primary/50 focus-within:ring-1 focus-within:ring-admin-primary/50 transition-all">
+            <div className="flex items-center bg-[#f2f3ff] rounded-xl border border-[#c3c6d7]/40 p-1 focus-within:border-admin-primary/50 focus-within:ring-1 focus-within:ring-admin-primary/50 transition-all">
               <div className="px-3 text-admin-on-surface-variant flex items-center justify-center">
                 <Calendar size={16} />
               </div>
@@ -281,21 +326,20 @@ export default function LaporanAdminPage() {
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="bg-transparent py-1.5 pr-3 text-sm font-semibold text-admin-on-surface focus:outline-none w-[130px] sm:w-auto color-scheme-dark"
-                style={{ colorScheme: "dark" }}
+                className="bg-transparent py-1.5 pr-3 text-sm font-semibold text-admin-on-surface focus:outline-none w-[130px] sm:w-auto"
               />
             </div>
 
             <div className="flex items-center gap-2 ml-1">
               <button
                 onClick={handleApplyCustomDate}
-                className="bg-[#2D5A4C] text-[#F2FBF8] px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-[#3d7060] hover:shadow-lg transition-all active:scale-95"
+                className="bg-[#004ac6] text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-[#2563eb] shadow-md shadow-blue-600/20 transition-all active:scale-95"
               >
                 Terapkan
               </button>
               <button
                 onClick={handleReset}
-                className="bg-transparent text-admin-on-surface border border-admin-outline-variant/30 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-admin-error-container/10 hover:text-admin-error hover:border-admin-error/30 transition-all active:scale-95"
+                className="bg-white text-admin-on-surface border border-[#c3c6d7]/40 px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-admin-error-container/10 hover:text-admin-error hover:border-admin-error/30 transition-all active:scale-95"
               >
                 Reset
               </button>
@@ -305,8 +349,8 @@ export default function LaporanAdminPage() {
       </div>
 
       {dataTampil.length === 0 && !isLoading && (
-        <div className="bg-[#1A2421] border border-admin-outline-variant/20 rounded-xl p-12 flex flex-col items-center justify-center text-center mt-4 mb-4">
-          <Calendar size={48} className="text-admin-outline-variant/50 mb-4" />
+        <div className="bg-white/95 border border-[#c3c6d7]/40 rounded-2xl p-12 flex flex-col items-center justify-center text-center mt-4 mb-4 shadow-sm">
+          <Calendar size={48} className="text-[#004ac6]/40 mb-4" />
           <h3 className="text-xl font-bold text-admin-on-surface mb-2">
             Tidak ada data penjualan pada rentang tanggal yang dipilih
           </h3>
@@ -320,44 +364,58 @@ export default function LaporanAdminPage() {
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* KPI 1 */}
-        <div className="bg-[#1A2421] rounded-xl p-6 border border-admin-outline-variant/20 relative overflow-hidden group hover:border-admin-primary-container/50 transition-colors">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-admin-primary-container/5 rounded-full -mr-16 -mt-16 blur-xl"></div>
+        <div className="bg-white/95 backdrop-blur-2xl rounded-2xl p-6 border border-[#c3c6d7]/40 shadow-sm relative overflow-hidden group hover:border-admin-primary/50 transition-colors">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#004ac6]/5 rounded-full -mr-16 -mt-16 blur-xl pointer-events-none"></div>
           <div className="flex justify-between items-start mb-4">
             <span className="text-sm font-semibold text-admin-on-surface-variant">
-              Pendapatan Hari Ini
+              Pendapatan {activeQuickFilter && activeQuickFilter !== "Semua" ? activeQuickFilter : "Periode Ini"}
             </span>
-            <Banknote className="text-admin-primary-container" size={24} />
+            <div className="w-10 h-10 rounded-xl bg-[#004ac6]/10 text-[#004ac6] flex items-center justify-center">
+              <Banknote size={22} />
+            </div>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-3xl font-bold text-admin-on-surface">
-              Rp {omzetHariIni.toLocaleString("id-ID")}
+              Rp {omzetPeriode.toLocaleString("id-ID")}
             </span>
             <div className="flex items-center gap-2 mt-2">
-              <span className="flex items-center text-admin-primary text-xs font-bold bg-admin-primary/10 px-2 py-0.5 rounded-full border border-admin-primary/20">
-                <TrendingUp size={14} className="mr-1" /> 14.5%
+              <span className={`flex items-center text-xs font-bold px-2 py-0.5 rounded-full border ${
+                growthOmzet.isUp
+                  ? "text-[#004ac6] bg-[#dbe1ff] border-[#004ac6]/20"
+                  : "text-admin-error bg-admin-error-container/20 border-admin-error/20"
+              }`}>
+                {growthOmzet.isUp ? <TrendingUp size={14} className="mr-1" /> : <TrendingDown size={14} className="mr-1" />}
+                {growthOmzet.pct}%
               </span>
               <span className="text-xs font-medium text-admin-on-surface-variant">
-                vs kemarin
+                vs periode lalu
               </span>
             </div>
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="bg-[#1A2421] rounded-xl p-6 border border-admin-outline-variant/20 relative overflow-hidden hover:border-admin-primary-container/50 transition-colors">
+        <div className="bg-white/95 backdrop-blur-2xl rounded-2xl p-6 border border-[#c3c6d7]/40 shadow-sm relative overflow-hidden hover:border-admin-primary/50 transition-colors">
           <div className="flex justify-between items-start mb-4">
             <span className="text-sm font-semibold text-admin-on-surface-variant">
               Total Pesanan
             </span>
-            <ShoppingBag className="text-admin-secondary" size={24} />
+            <div className="w-10 h-10 rounded-xl bg-[#fd761a]/10 text-[#9d4300] flex items-center justify-center">
+              <ShoppingBag size={22} />
+            </div>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-3xl font-bold text-admin-on-surface">
               {totalOrders}
             </span>
             <div className="flex items-center gap-2 mt-2">
-              <span className="flex items-center text-admin-primary text-xs font-bold bg-admin-primary/10 px-2 py-0.5 rounded-full border border-admin-primary/20">
-                <TrendingUp size={14} className="mr-1" /> 8.2%
+              <span className={`flex items-center text-xs font-bold px-2 py-0.5 rounded-full border ${
+                growthOrders.isUp
+                  ? "text-[#004ac6] bg-[#dbe1ff] border-[#004ac6]/20"
+                  : "text-admin-error bg-admin-error-container/20 border-admin-error/20"
+              }`}>
+                {growthOrders.isUp ? <TrendingUp size={14} className="mr-1" /> : <TrendingDown size={14} className="mr-1" />}
+                {growthOrders.pct}%
               </span>
               <span className="text-xs font-medium text-admin-on-surface-variant">
                 vs periode lalu
@@ -367,20 +425,27 @@ export default function LaporanAdminPage() {
         </div>
 
         {/* KPI 3 */}
-        <div className="bg-[#1A2421] rounded-xl p-6 border border-admin-outline-variant/20 relative overflow-hidden hover:border-admin-primary-container/50 transition-colors">
+        <div className="bg-white/95 backdrop-blur-2xl rounded-2xl p-6 border border-[#c3c6d7]/40 shadow-sm relative overflow-hidden hover:border-admin-primary/50 transition-colors">
           <div className="flex justify-between items-start mb-4">
             <span className="text-sm font-semibold text-admin-on-surface-variant">
               Rata-rata Nilai Pesanan
             </span>
-            <ReceiptText className="text-admin-tertiary" size={24} />
+            <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
+              <ReceiptText size={22} />
+            </div>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-3xl font-bold text-admin-on-surface">
               Rp {Math.round(avgOrderValue).toLocaleString("id-ID")}
             </span>
             <div className="flex items-center gap-2 mt-2">
-              <span className="flex items-center text-admin-error text-xs font-bold bg-admin-error-container/20 px-2 py-0.5 rounded-full border border-admin-error/20">
-                <TrendingDown size={14} className="mr-1" /> 2.1%
+              <span className={`flex items-center text-xs font-bold px-2 py-0.5 rounded-full border ${
+                growthAvg.isUp
+                  ? "text-[#004ac6] bg-[#dbe1ff] border-[#004ac6]/20"
+                  : "text-admin-error bg-admin-error-container/20 border-admin-error/20"
+              }`}>
+                {growthAvg.isUp ? <TrendingUp size={14} className="mr-1" /> : <TrendingDown size={14} className="mr-1" />}
+                {growthAvg.pct}%
               </span>
               <span className="text-xs font-medium text-admin-on-surface-variant">
                 vs periode lalu
@@ -390,20 +455,27 @@ export default function LaporanAdminPage() {
         </div>
 
         {/* KPI 4 */}
-        <div className="bg-[#1A2421] rounded-xl p-6 border border-admin-outline-variant/20 relative overflow-hidden hover:border-admin-primary-container/50 transition-colors">
+        <div className="bg-white/95 backdrop-blur-2xl rounded-2xl p-6 border border-[#c3c6d7]/40 shadow-sm relative overflow-hidden hover:border-admin-primary/50 transition-colors">
           <div className="flex justify-between items-start mb-4">
             <span className="text-sm font-semibold text-admin-on-surface-variant">
               Pelanggan Aktif
             </span>
-            <Users className="text-admin-on-secondary-container" size={24} />
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
+              <Users size={22} />
+            </div>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-3xl font-bold text-admin-on-surface">
               {activeCustomers}
             </span>
             <div className="flex items-center gap-2 mt-2">
-              <span className="flex items-center text-admin-primary text-xs font-bold bg-admin-primary/10 px-2 py-0.5 rounded-full border border-admin-primary/20">
-                <TrendingUp size={14} className="mr-1" /> 5.4%
+              <span className={`flex items-center text-xs font-bold px-2 py-0.5 rounded-full border ${
+                growthCustomers.isUp
+                  ? "text-[#004ac6] bg-[#dbe1ff] border-[#004ac6]/20"
+                  : "text-admin-error bg-admin-error-container/20 border-admin-error/20"
+              }`}>
+                {growthCustomers.isUp ? <TrendingUp size={14} className="mr-1" /> : <TrendingDown size={14} className="mr-1" />}
+                {growthCustomers.pct}%
               </span>
               <span className="text-xs font-medium text-admin-on-surface-variant">
                 vs periode lalu
@@ -416,7 +488,7 @@ export default function LaporanAdminPage() {
       {/* Charts Section (Bento Layout) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-2">
         {/* Main Trend Line Chart */}
-        <div className="lg:col-span-2 bg-[#1A2421] rounded-xl p-6 border border-admin-outline-variant/20 flex flex-col min-h-[400px]">
+        <div className="lg:col-span-2 bg-white/95 backdrop-blur-2xl rounded-2xl p-6 border border-[#c3c6d7]/40 shadow-sm flex flex-col min-h-[400px]">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
             <div>
               <h3 className="text-xl font-bold text-admin-on-surface">
@@ -431,10 +503,10 @@ export default function LaporanAdminPage() {
                 <button
                   key={p}
                   onClick={() => setGrafikPeriode(p as any)}
-                  className={`px-3 py-1 rounded-md text-xs font-bold transition-colors ${
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all active:scale-95 ${
                     grafikPeriode === p
-                      ? "bg-[#2D5A4C] text-[#F2FBF8]"
-                      : "bg-admin-surface-container-highest text-admin-on-surface hover:bg-admin-surface-bright"
+                      ? "bg-[#004ac6] text-white shadow-sm"
+                      : "bg-[#f2f3ff] text-admin-on-surface hover:bg-[#eaedff]"
                   }`}
                 >
                   {p}
@@ -494,13 +566,13 @@ export default function LaporanAdminPage() {
                       strokeDasharray: "4 4",
                     }}
                     contentStyle={{
-                      backgroundColor: "#1A2421",
-                      borderRadius: "8px",
-                      border: "1px solid rgba(255,255,255,0.1)",
+                      backgroundColor: "#ffffff",
+                      borderRadius: "12px",
+                      border: "1px solid #c3c6d7",
                       boxShadow:
-                        "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+                        "0 10px 25px -5px rgba(0, 74, 198, 0.1), 0 8px 10px -6px rgba(0, 74, 198, 0.05)",
                     }}
-                    itemStyle={{ color: "#A7DDC7", fontWeight: "bold" }}
+                    itemStyle={{ color: "#004ac6", fontWeight: "bold" }}
                     formatter={(v: any) => [
                       `Rp ${v.toLocaleString("id-ID")}`,
                       "Pendapatan",
@@ -509,14 +581,14 @@ export default function LaporanAdminPage() {
                   <Area
                     type="monotone"
                     dataKey="total"
-                    stroke="#A7DDC7"
-                    strokeWidth={2}
+                    stroke="#004ac6"
+                    strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#chartGradient)"
                     activeDot={{
                       r: 5,
-                      fill: "#A7DDC7",
-                      stroke: "#1A2421",
+                      fill: "#004ac6",
+                      stroke: "#ffffff",
                       strokeWidth: 2,
                     }}
                   />
@@ -531,14 +603,18 @@ export default function LaporanAdminPage() {
         </div>
 
         {/* Top Products / Bar Chart */}
-        <div className="bg-[#1A2421] rounded-xl p-6 border border-admin-outline-variant/20 flex flex-col">
+        <div className="bg-white/95 backdrop-blur-2xl rounded-2xl p-6 border border-[#c3c6d7]/40 shadow-sm flex flex-col">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-bold text-admin-on-surface">
               Produk Teratas
             </h3>
-            <button className="text-admin-on-surface-variant hover:text-admin-primary transition-colors cursor-pointer p-1">
+            <Link
+              href="/admin/produk"
+              title="Kelola Produk Sembako"
+              className="text-admin-on-surface-variant hover:text-admin-primary transition-colors cursor-pointer p-1"
+            >
               <MoreVertical size={20} />
-            </button>
+            </Link>
           </div>
           <div className="flex flex-col gap-5 flex-grow justify-center">
             {isLoading ? (
@@ -573,7 +649,7 @@ export default function LaporanAdminPage() {
                         {item.sales}
                       </span>
                     </div>
-                    <div className="w-full bg-admin-surface-container h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-[#f2f3ff] h-2 rounded-full overflow-hidden">
                       <div
                         className={`${color} h-full rounded-full transition-all duration-1000`}
                         style={{ width }}
@@ -588,19 +664,22 @@ export default function LaporanAdminPage() {
       </div>
 
       {/* Recent Transactions Table */}
-      <div className="bg-[#1A2421] rounded-xl border border-admin-outline-variant/20 overflow-hidden mt-2">
-        <div className="p-6 border-b border-admin-outline-variant/20 flex justify-between items-center">
+      <div className="bg-white/95 backdrop-blur-2xl rounded-2xl border border-[#c3c6d7]/40 shadow-sm overflow-hidden mt-2">
+        <div className="p-6 border-b border-[#c3c6d7]/30 flex justify-between items-center">
           <h3 className="text-xl font-bold text-admin-on-surface">
             Transaksi Terakhir
           </h3>
-          <a className="text-sm font-semibold text-admin-primary hover:underline cursor-pointer">
+          <Link
+            href="/admin/pesanan"
+            className="text-sm font-semibold text-admin-primary hover:underline cursor-pointer"
+          >
             Lihat Semua
-          </a>
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
-              <tr className="border-b border-[#1E3D34]">
+              <tr className="border-b border-[#c3c6d7]/30 bg-[#f2f3ff]/60">
                 <th className="py-4 px-6 text-xs font-bold text-admin-on-surface-variant uppercase tracking-wider">
                   ID Pesanan
                 </th>
@@ -646,21 +725,21 @@ export default function LaporanAdminPage() {
                   const isProcessing =
                     (trx.status || "").toLowerCase() === "diproses";
 
-                  let badgeBg = "bg-[#2D5A4C] text-[#F2FBF8]";
+                  let badgeBg = "bg-green-100 text-green-800 border border-green-200";
                   let badgeText = "Selesai";
 
                   if (isPending) {
-                    badgeBg = "bg-[#4A3B1A] text-[#FDE293]";
+                    badgeBg = "bg-amber-100 text-amber-800 border border-amber-200";
                     badgeText = "Menunggu";
                   } else if (isProcessing) {
-                    badgeBg = "bg-[#2D4A5A] text-[#E2F3FD]";
+                    badgeBg = "bg-blue-100 text-blue-800 border border-blue-200";
                     badgeText = "Diproses";
                   }
 
                   return (
                     <tr
                       key={trx.id}
-                      className="border-b border-[#1E3D34] hover:bg-[#1E3D34]/50 transition-colors last:border-b-0"
+                      className="border-b border-[#c3c6d7]/20 hover:bg-[#eaedff]/40 transition-colors last:border-b-0"
                     >
                       <td className="py-4 px-6 text-admin-on-surface font-semibold">
                         #ORD-{trx.id.toString().padStart(4, "0")}
@@ -681,7 +760,7 @@ export default function LaporanAdminPage() {
                       </td>
                       <td className="py-4 px-6">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold opacity-90 ${badgeBg}`}
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeBg}`}
                         >
                           {trx.status ? trx.status : badgeText}
                         </span>
@@ -694,6 +773,6 @@ export default function LaporanAdminPage() {
           </table>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

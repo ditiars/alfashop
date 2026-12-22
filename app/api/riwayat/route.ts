@@ -1,27 +1,46 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
+import { requireAuth, normalizeWhatsApp } from "@/lib/auth";
+import { ensureSchema } from "@/lib/schema";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const wa = searchParams.get("wa");
-
   try {
-    let sql = "SELECT * FROM pesanan";
-    let values: any[] = [];
+    const auth = await requireAuth();
+    if (auth.error) return auth.error;
 
-    // Jika ada input WA, kita filter datanya
-    if (wa) {
-      sql += " WHERE whatsapp LIKE ?";
-      values = [`%${wa}%`];
+    await ensureSchema();
+    const { searchParams } = new URL(request.url);
+    const paramWa = searchParams.get("wa");
+    const targetUserId = auth.user.id;
+
+    // Ambil nomor WA terbaru dari user terautentikasi
+    const uRows: any = await query(
+      "SELECT whatsapp FROM users WHERE id = ? LIMIT 1",
+      [targetUserId],
+    );
+    const userWa = uRows[0]?.whatsapp || auth.user.whatsapp || (auth.user.role === "admin" ? paramWa : "");
+    const normWa = normalizeWhatsApp(userWa);
+
+    let orders: any = [];
+    if (normWa.length >= 8) {
+      const shortWa = normWa.slice(-8);
+      orders = await query(
+        `SELECT * FROM pesanan 
+         WHERE user_id = ? 
+            OR (whatsapp IS NOT NULL AND whatsapp != '-' AND REPLACE(REPLACE(REPLACE(TRIM(whatsapp), '-', ''), ' ', ''), '+', '') LIKE ?)
+         ORDER BY id DESC`,
+        [targetUserId, `%${shortWa}%`],
+      );
+    } else {
+      orders = await query(
+        "SELECT * FROM pesanan WHERE user_id = ? ORDER BY id DESC",
+        [targetUserId],
+      );
     }
 
-    // KUNCI SUKSES: Ganti tgl_order menjadi id.
-    // Mengurutkan dari ID terbesar otomatis menampilkan pesanan paling baru!
-    sql += " ORDER BY id DESC";
-
-    const orders: any = await query(sql, values);
-
-    // Ambil detail pesanan (produk apa saja yang dibeli) dalam 1 batch query (Anti N+1 Query)
     if (orders.length > 0) {
       const orderIds = orders.map((o: any) => o.id);
       const itemMap = new Map<number, any[]>();
@@ -33,7 +52,10 @@ export async function GET(request: Request) {
         const items: any = await query(
           `SELECT 
             dp.pesanan_id,
-            dp.jumlah AS qty, 
+            dp.variasi_id,
+            dp.nama_variasi,
+            dp.jumlah AS qty,
+            dp.jumlah,
             dp.subtotal, 
             p.id, 
             p.nama_produk, 
@@ -64,7 +86,6 @@ export async function GET(request: Request) {
 
     return NextResponse.json(orders);
   } catch (error: any) {
-    // Biar kalau error lagi, satpam MySQL-nya laporan langsung ke terminal VS Code
     console.error("🔥 BONGKAR ERROR API RIWAYAT:", error.message);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

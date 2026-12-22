@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
 import { OAuth2Client } from "google-auth-library";
 import bcrypt from "bcryptjs";
+import { attachSessionCookie } from "@/lib/auth";
 
 const clientId =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
@@ -31,17 +32,14 @@ export async function POST(request: Request) {
 
     const email = payload.email;
     const name = payload.name || "User Google";
-    const sub = payload.sub; // Google ID
+    const sub = payload.sub;
 
-    // Cek apakah user sudah terdaftar di database
     let users: any = await query(
       "SELECT id, name, email, whatsapp, role, password FROM users WHERE email = ?",
       [email],
     );
 
     if (users.length === 0) {
-      // User belum ada, buat akun baru
-      // Generate password acak karena login dengan Google
       const randomPassword = bcrypt.hashSync(sub + Date.now().toString(), 10);
       await query(
         "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
@@ -53,11 +51,11 @@ export async function POST(request: Request) {
         [email],
       );
     } else {
-      // Hilangkan password agar tidak dikirim ke client
       delete users[0].password;
     }
 
-    return NextResponse.json({ success: true, user: users[0] });
+    const res = NextResponse.json({ success: true, user: users[0] });
+    return attachSessionCookie(res, users[0]);
   } catch (error: any) {
     console.error("Google Login Error:", error);
     return NextResponse.json(

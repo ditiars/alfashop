@@ -208,13 +208,13 @@ export default function ManajemenBundlingPage() {
   const handleToggleStatus = async (
     id: number,
     currentStatus: boolean,
-    produkUtuh: any,
+    _produkUtuh: any,
   ) => {
     try {
       const res = await fetch("/api/produk", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...produkUtuh, id, tersedia: !currentStatus }),
+        body: JSON.stringify({ id, toggleOnly: true, tersedia: !currentStatus }),
       });
       if (res.ok) {
         setBundleList(

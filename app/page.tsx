@@ -1,229 +1,337 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 
 export default function LandingPage() {
   const router = useRouter();
-  const [landingData, setLandingData] = useState({
-    judul:
-      'Belanja Kebutuhan Harian, <span class="text-emerald-500">Cepat & Mudah</span>',
-    deskripsi:
-      "Nikmati pengalaman belanja sembako di AlfaShop dengan mudah dan praktis. Berbagai kebutuhan pokok, makanan, minuman, hingga kebutuhan rumah tangga tersedia lengkap dengan harga hemat untuk grosir maupun eceran, dan siap diantar langsung ke pintu Anda",
-    image_url: "/hero-banner.jpg",
-  });
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (user) {
+      setIsLoggedIn(true);
+    }
+  }, []);
+
+  const handleStart = () => {
+    if (isLoggedIn) {
+      router.push("/beranda");
+    } else {
+      router.push("/login");
+    }
+  };
 
   return (
-    <div className="bg-slate-50 text-slate-800 font-sans min-h-screen overflow-x-hidden selection:bg-emerald-200 selection:text-emerald-900 select-none cursor-default">
-      {/* TopNavBar */}
-      <nav className="w-full top-0 sticky bg-white/80 backdrop-blur-md shadow-sm border-b border-slate-200 z-50 transition-all">
-        <div className="flex justify-between items-center px-4 md:px-10 py-3 max-w-[1200px] mx-auto">
-          <div className="flex items-center gap-6">
-            <a
-              className="font-sans text-2xl md:text-3xl font-black text-emerald-600 hover:scale-105 transition-transform duration-300 tracking-tight"
-              href="#"
-            >
-              AlfaShop
-            </a>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.push("/login")}
-              className="hidden md:block font-sans text-[14px] font-bold text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 transition-colors px-6 py-2.5 rounded-full"
-            >
-              Masuk
-            </button>
-            <button
-              onClick={() => router.push("/login")}
-              className="bg-emerald-500 text-white font-sans text-[14px] font-bold px-6 py-2.5 rounded-full hover:bg-emerald-600 shadow-md shadow-emerald-500/20 active:scale-95 transition-all"
-            >
-              Daftar
-            </button>
+    <div className="bg-surface text-on-surface font-sans flex flex-col min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed">
+      {/* Top Header */}
+      <header className="fixed top-0 w-full z-50 pt-safe bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+        <div className="w-full bg-surface-container-lowest border-b border-surface-container-high/60">
+          <div className="max-w-4xl mx-auto h-14 px-4 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/logo.png"
+                alt="AlfaShop"
+                className="w-9 h-9 object-contain"
+              />
+              <div className="flex items-center gap-1.5">
+                <span className="text-headline-sm text-on-surface tracking-tight font-extrabold">
+                  Alfa<span className="text-primary-container">Shop</span>
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {isLoggedIn ? (
+                <Link
+                  href="/beranda"
+                  className="h-9 px-4 rounded-full bg-primary-container text-on-primary text-label-sm flex items-center justify-center shadow-sm active:scale-95 transition-transform font-semibold"
+                >
+                  Masuk ke Toko
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="h-9 px-3 rounded-full text-on-surface-variant hover:text-on-surface text-label-sm flex items-center justify-center font-medium"
+                  >
+                    Masuk
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="h-9 px-4 rounded-full bg-primary-container text-on-primary text-label-sm flex items-center justify-center shadow-sm active:scale-95 transition-transform font-semibold"
+                  >
+                    Daftar
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </nav>
+      </header>
 
-      <main>
-        {/* Hero Section */}
-        <section className="relative pt-20 pb-20 md:pt-[120px] md:pb-[160px] px-4 md:px-10 max-w-[1200px] mx-auto overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-100/50 via-slate-50 to-slate-50"></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20 items-center relative z-10">
-            <div className="flex flex-col gap-6">
-              <div className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full font-sans text-[13px] font-bold w-max mb-2 shadow-sm">
-                <span className="material-symbols-outlined text-[16px]">
-                  bolt
-                </span>
-                Pengiriman Kilat
-              </div>
-              <h1
-                className="font-sans text-4xl md:text-[52px] leading-tight font-black text-slate-800 max-w-lg tracking-tight"
-                dangerouslySetInnerHTML={{ __html: landingData.judul }}
-              ></h1>
-              <p className="font-sans text-[16px] md:text-[18px] font-medium text-slate-500 max-w-md mt-1 leading-relaxed">
-                {landingData.deskripsi}
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 mt-6">
-                <button
-                  onClick={() => router.push("/login")}
-                  className="bg-emerald-500 text-white font-sans text-[16px] font-bold px-8 py-4 rounded-full hover:bg-emerald-600 shadow-lg shadow-emerald-500/30 active:scale-95 w-full sm:w-auto text-center flex items-center justify-center gap-2 transition-all"
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    shopping_cart
-                  </span>
-                  Mulai Belanja
-                </button>
-                <button
-                  onClick={() => router.push("/login")}
-                  className="bg-white text-slate-700 border border-slate-200 shadow-sm font-sans text-[16px] font-bold px-8 py-4 rounded-full hover:bg-slate-50 active:scale-95 transition-all w-full sm:w-auto text-center"
-                >
-                  Lihat Promo
-                </button>
-              </div>
-            </div>
-            <div className="relative w-full h-[300px] md:h-[500px] flex justify-center items-center">
-              {/* Decorative background blob */}
-              <div className="absolute inset-0 bg-emerald-400/20 rounded-full blur-[80px] mix-blend-multiply"></div>
-              <img
-                alt="3D floating groceries"
-                className="w-full h-full object-contain relative z-20 hover:scale-105 transition-transform duration-700 ease-out drop-shadow-2xl"
-                src={landingData.image_url}
-              />
+      {/* Main Content */}
+      <main className="flex flex-col relative w-full pt-16 bg-surface flex-grow max-w-4xl mx-auto">
+        <div className="flex flex-col w-full">
+          {/* 1. Announcement Pill */}
+          <div className="pt-4 px-4 flex justify-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest shadow-sm text-label-sm text-on-surface border border-surface-container-high">
+              <span className="w-2 h-2 rounded-full bg-secondary inline-block animate-pulse"></span>
+              <span className="text-on-surface-variant">
+                Kumpulkan AlfaPoin &amp; nikmati promo harian di
+              </span>
+              <span className="font-bold text-primary-container tracking-wider">
+                AlfaShop
+              </span>
             </div>
           </div>
-        </section>
 
-        {/* Features Grid */}
-        <section className="py-24 px-4 md:px-10 bg-white max-w-[1200px] mx-auto rounded-[3rem] my-10 shadow-sm border border-slate-100">
-          <div className="text-center mb-16">
-            <h2 className="font-sans text-3xl md:text-4xl font-black text-slate-800 mb-4 tracking-tight">
-              Kenapa Memilih AlfaShop?
-            </h2>
-            <p className="font-sans text-[16px] font-medium text-slate-500 max-w-2xl mx-auto">
-              Kami hadir untuk memenuhi berbagai kebutuhan sembako dan rumah
-              tangga Anda dengan mudah, lengkap, dan harga bersahabat.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Feature 1 */}
-            <div className="bg-slate-50/50 p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border border-slate-100 flex flex-col items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[28px]">
-                  local_shipping
-                </span>
-              </div>
-              <h3 className="font-sans text-[18px] font-bold text-slate-800 leading-tight">
-                Pengiriman Cepat
-              </h3>
-              <p className="font-sans text-[14px] font-medium text-slate-500 leading-relaxed">
-                Pesanan sembako Anda diproses dengan cepat dan diantar langsung
-                ke alamat Anda dengan aman.
+          {/* 2. Hero Section */}
+          <section className="px-4 pt-4 pb-6 flex flex-col gap-4 bg-surface">
+            <div className="flex flex-col gap-2">
+              <h1 className="text-[32px] md:text-[42px] leading-tight text-on-surface tracking-tight font-extrabold">
+                Belanja Sembako Cepat &amp;{" "}
+                <span className="text-primary-container">Grosir Lebih Hemat</span>
+              </h1>
+              <p className="text-body-md text-on-surface-variant leading-relaxed">
+                Pasokan sembako segar harian &amp; kulakan warung langsung dari distributor resmi. Sampai dalam 30 menit dengan garansi harga bersaing dan kumpulkan poin reward di setiap transaksi.
               </p>
             </div>
-            {/* Feature 2 */}
-            <div className="bg-slate-50/50 p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border border-slate-100 flex flex-col items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[28px]">
-                  shopping_basket
-                </span>
-              </div>
-              <h3 className="font-sans text-[18px] font-bold text-slate-800 leading-tight">
-                Sembako Lengkap
-              </h3>
-              <p className="font-sans text-[14px] font-medium text-slate-500 leading-relaxed">
-                Temukan berbagai kebutuhan pokok seperti beras, minyak goreng,
-                gula, tepung, mie instan, telur, makanan, minuman, hingga
-                kebutuhan rumah tangga.
-              </p>
-            </div>
-            {/* Feature 3 */}
-            <div className="bg-slate-50/50 p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border border-slate-100 flex flex-col items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[28px]">
-                  payments
-                </span>
-              </div>
-              <h3 className="font-sans text-[18px] font-bold text-slate-800 leading-tight">
-                Harga Grosir & Eceran
-              </h3>
-              <p className="font-sans text-[14px] font-medium text-slate-500 leading-relaxed">
-                Nikmati harga bersahabat untuk pembelian eceran maupun harga
-                lebih hemat untuk kebutuhan grosir.
-              </p>
-            </div>
-            {/* Feature 4 */}
-            <div className="bg-slate-50/50 p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 border border-slate-100 flex flex-col items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[28px]">
-                  verified_user
-                </span>
-              </div>
-              <h3 className="font-sans text-[18px] font-bold text-slate-800 leading-tight">
-                Belanja Aman & Terpercaya
-              </h3>
-              <p className="font-sans text-[14px] font-medium text-slate-500 leading-relaxed">
-                Pesanan dan transaksi Anda diproses melalui sistem yang aman
-                sehingga Anda dapat berbelanja dengan nyaman di AlfaShop.
-              </p>
-            </div>
-          </div>
-        </section>
 
-        {/* CTA Section */}
-        <section className="py-10 px-4 md:px-10 max-w-[1200px] mx-auto mb-20">
-          <div className="bg-emerald-600 rounded-[3rem] p-12 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12 relative overflow-hidden shadow-xl shadow-emerald-600/20">
-            {/* Decorative background elements */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl -translate-x-1/4 translate-y-1/4"></div>
-
-            <div className="flex-1 relative z-10 text-center md:text-left">
-              <h2 className="font-sans text-3xl md:text-5xl font-black text-white mb-6 tracking-tight leading-tight">
-                Siap Melengkapi
-                <br />
-                Kebutuhan Sembako Anda?
-              </h2>
-              <p className="font-sans text-[16px] md:text-[18px] font-medium text-emerald-50 mb-10 max-w-lg mx-auto md:mx-0 leading-relaxed">
-                Belanja berbagai kebutuhan pokok dan rumah tangga di AlfaShop
-                dengan mudah. Tersedia untuk pembelian grosir maupun eceran
-                dengan pilihan produk yang lengkap dan harga bersahabat.{" "}
-                <strong className="bg-white/20 px-2 py-0.5 rounded">
-                  SEGAR20
-                </strong>
-                .
-              </p>
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full pt-1">
               <button
-                onClick={() => router.push("/login")}
-                className="bg-white text-emerald-600 font-sans text-[16px] font-bold px-10 py-4.5 rounded-full hover:bg-slate-50 transition-all flex items-center gap-2 mx-auto md:mx-0 w-fit active:scale-95 shadow-md"
+                onClick={handleStart}
+                className="h-12 w-full rounded-xl bg-primary-container text-on-primary text-label-md flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-transform font-semibold"
               >
-                Klaim Diskon Sekarang
-                <span className="material-symbols-outlined text-[20px]">
-                  arrow_forward
+                <span className="material-symbols-outlined text-[18px]">
+                  shopping_cart
                 </span>
+                <span>Mulai Belanja Sekarang</span>
+              </button>
+              <button
+                onClick={handleStart}
+                className="h-12 w-full rounded-xl bg-surface-container-lowest text-on-surface text-label-md flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-transform border border-surface-container-high font-medium"
+              >
+                <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
+                  storefront
+                </span>
+                <span>Katalog Grosir Warung</span>
               </button>
             </div>
 
-            <div className="w-full md:w-1/3 relative z-10 flex justify-center hidden md:flex">
-              <div className="w-48 h-48 bg-white/10 backdrop-blur-md rounded-full p-2 flex items-center justify-center hover:scale-105 transition-transform duration-500 border border-white/20 overflow-hidden">
-                <img
-                  src="/sembako.png"
-                  alt="Kebutuhan Sembako"
-                  className="w-full h-full object-cover drop-shadow-lg rounded-full"
-                />
+            {/* Subtle Metrics Pill */}
+            <div className="p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-full bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0">
+                  <span
+                    className="material-symbols-outlined text-[16px]"
+                    style={{ fontVariationSettings: "'FILL' 1" }}
+                  >
+                    star
+                  </span>
+                </div>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-label-md text-on-surface font-bold">
+                      4.9 / 5.0
+                    </span>
+                    <span className="text-body-sm text-on-surface-variant">
+                      Rating Pelanggan
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-on-surface-variant">
+                    Berdasarkan ribuan transaksi terverifikasi
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-col items-end pl-3 border-l border-surface-container-high">
+                <span className="text-label-md text-secondary font-bold">
+                  AlfaShop
+                </span>
+                <span className="text-[10px] text-on-surface-variant">
+                  Siap Kirim
+                </span>
               </div>
             </div>
-          </div>
-        </section>
+
+            {/* Showcase Card */}
+            <div className="relative w-full h-48 md:h-64 rounded-2xl overflow-hidden shadow-sm bg-surface-container-low border border-surface-container-high/50">
+              <img
+                className="w-full h-full object-cover"
+                alt="AlfaShop Sembako & Kebutuhan Pokok"
+                src="/hero-banner.jpg"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = "none";
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-on-surface/20 to-transparent flex items-end p-4">
+                <div className="flex items-center gap-2 text-on-primary text-label-sm bg-on-surface/50 backdrop-blur-md px-3 py-1.5 rounded-full">
+                  <span className="w-2 h-2 rounded-full bg-secondary-fixed inline-block"></span>
+                  <span>AlfaShop Siap Kirim Kilat Hari Ini</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. Value Propositions */}
+          <section className="px-4 py-4 flex flex-col gap-3">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-label-sm text-primary-container font-semibold tracking-wider uppercase">
+                Keunggulan Layanan
+              </span>
+              <h2 className="text-headline-md text-on-surface font-bold">
+                Standar Belanja Modern
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+              <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex flex-col gap-2">
+                <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary-container">
+                  <span className="material-symbols-outlined text-[18px]">
+                    schedule
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-label-md text-on-surface font-bold">
+                    Antar Cepat
+                  </h3>
+                  <p className="text-[12px] text-on-surface-variant mt-0.5 leading-snug">
+                    Pengiriman kilat langsung dari hub terdekat.
+                  </p>
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex flex-col gap-2">
+                <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+                  <span className="material-symbols-outlined text-[18px]">
+                    layers
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-label-md text-on-surface font-bold">
+                    Harga Grosir
+                  </h3>
+                  <p className="text-[12px] text-on-surface-variant mt-0.5 leading-snug">
+                    Makin banyak beli, makin hemat tanpa ribet.
+                  </p>
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex flex-col gap-2">
+                <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-tertiary">
+                  <span className="material-symbols-outlined text-[18px]">
+                    stars
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-label-md text-on-surface font-bold">
+                    AlfaPoin Bonus
+                  </h3>
+                  <p className="text-[12px] text-on-surface-variant mt-0.5 leading-snug">
+                    Kumpulkan poin untuk ditukar voucher belanja.
+                  </p>
+                </div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex flex-col gap-2">
+                <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+                  <span className="material-symbols-outlined text-[18px]">
+                    verified
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-label-md text-on-surface font-bold">
+                    100% Asli
+                  </h3>
+                  <p className="text-[12px] text-on-surface-variant mt-0.5 leading-snug">
+                    Garansi segel resmi dari distributor langsung.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. Wholesale Simulation */}
+          <section className="px-4 py-6 flex flex-col gap-4 bg-surface-container-low/70 rounded-2xl mx-4 my-2">
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-0.5">
+                <h2 className="text-headline-md text-on-surface font-bold">
+                  Simulasi Hemat Grosir
+                </h2>
+                <p className="text-body-sm text-on-surface-variant">
+                  Bandingkan belanja eceran vs grosir kuantiti
+                </p>
+              </div>
+              <span className="text-label-sm text-secondary bg-surface-container-lowest px-2.5 py-1 rounded-full border border-surface-container-high font-semibold">
+                Hemat s/d 20%
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-on-surface text-[14px]">
+                    Minyak Goreng Bimoli 2L
+                  </span>
+                  <div className="text-[12px] text-on-surface-variant mt-0.5">
+                    Eceran Rp38.000 <span className="text-secondary font-semibold">→ Grosir Rp35.000</span> (Beli 6+)
+                  </div>
+                </div>
+                <span className="text-secondary font-bold text-[13px] bg-secondary-container/40 px-2.5 py-1 rounded-lg">
+                  Hemat Rp18.000
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-on-surface text-[14px]">
+                    Beras Rojolele Super 5kg
+                  </span>
+                  <div className="text-[12px] text-on-surface-variant mt-0.5">
+                    Eceran Rp72.000 <span className="text-secondary font-semibold">→ Grosir Rp68.000</span> (Beli 5+)
+                  </div>
+                </div>
+                <span className="text-secondary font-bold text-[13px] bg-secondary-container/40 px-2.5 py-1 rounded-lg">
+                  Hemat Rp20.000
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* 5. CTA Banner */}
+          <section className="px-4 py-8 mb-6">
+            <div className="bg-primary-container text-on-primary rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md shadow-primary-container/20">
+              <div className="flex flex-col gap-2 text-center md:text-left">
+                <h2 className="text-2xl md:text-3xl font-extrabold leading-tight">
+                  Mulai Belanja Kebutuhan Warung &amp; Rumah Tangga Sekarang
+                </h2>
+                <p className="text-on-primary-container/90 text-[14px] max-w-md">
+                  Daftar sekarang dan nikmati penawaran eksklusif, cashback poin, serta pengiriman cepat ke alamat Anda.
+                </p>
+              </div>
+              <button
+                onClick={handleStart}
+                className="bg-surface-container-lowest text-primary-container font-bold px-6 py-3.5 rounded-xl hover:bg-surface-container-low transition-all active:scale-95 shadow-sm whitespace-nowrap"
+              >
+                Mulai Belanja
+              </button>
+            </div>
+          </section>
+        </div>
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 w-full">
-        <div className="flex flex-col justify-center items-center px-4 py-8 gap-1 max-w-[1200px] mx-auto text-center">
-          <span className="font-sans text-2xl font-black text-emerald-600 tracking-tight">
-            AlfaShop
-          </span>
-          <p className="font-sans text-[13px] font-medium text-slate-500">
-            © 2026 AlfaShop Digital Grocery. All rights reserved.
-          </p>
-        </div>
+      <footer className="bg-surface-container-low px-4 pt-6 pb-8 border-t border-surface-container-high flex flex-col items-center justify-center text-center gap-2">
+        <img
+          src="/logo.png"
+          alt="AlfaShop"
+          className="w-12 h-12 object-contain"
+        />
+        <span className="text-lg font-extrabold text-on-surface">
+          Alfa<span className="text-primary-container">Shop</span>
+        </span>
+        <p className="text-[12px] text-on-surface-variant">
+          Platform Belanja Sembako &amp; Kulakan Grosir Digital Terpercaya.
+        </p>
+        <p className="text-[11px] text-on-surface-variant/80">
+          © 2026 AlfaShop. Hak cipta dilindungi undang-undang.
+        </p>
       </footer>
     </div>
   );

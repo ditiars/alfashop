@@ -1,11 +1,29 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-// GET: Ambil semua kupon (dengan alias kolom agar frontend tidak perlu berubah)
+function formatMysqlDatetime(val: unknown): string | null {
+  if (!val) return null;
+  const s = String(val).trim();
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return `${s} 23:59:59`;
+  }
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+  return s.replace("T", " ").slice(0, 19);
+}
+
 export async function GET() {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const rows = await query(`
       SELECT 
         k.id,
@@ -32,9 +50,11 @@ export async function GET() {
   }
 }
 
-// POST: Buat kupon baru
 export async function POST(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const {
       kode,
@@ -72,12 +92,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Format tanggal jika hanya YYYY-MM-DD
-    const formatBerlaku = berlaku_sampai
-      ? berlaku_sampai.includes(" ") || berlaku_sampai.includes("T")
-        ? berlaku_sampai
-        : `${berlaku_sampai} 23:59:59`
-      : null;
+    const formatBerlaku = formatMysqlDatetime(berlaku_sampai);
 
     await query(
       `INSERT INTO kupon (kode_kupon, tipe_diskon, nilai_diskon, min_belanja, max_diskon, kuota, berlaku_sampai, produk_id)
@@ -106,9 +121,11 @@ export async function POST(request: Request) {
   }
 }
 
-// PUT: Update kupon
 export async function PUT(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const body = await request.json();
     const {
       id,
@@ -126,6 +143,14 @@ export async function PUT(request: Request) {
     if (!id)
       return NextResponse.json({ error: "ID wajib ada" }, { status: 400 });
 
+    if (aktif !== undefined && jenis === undefined && nilai === undefined) {
+      await query("UPDATE kupon SET aktif = ? WHERE id = ?", [
+        aktif ? 1 : 0,
+        id,
+      ]);
+      return NextResponse.json({ success: true });
+    }
+
     if (jenis === "persen" && (Number(nilai) <= 0 || Number(nilai) > 100)) {
       return NextResponse.json(
         { error: "Nilai diskon persentase harus antara 1% sampai 100%" },
@@ -133,11 +158,7 @@ export async function PUT(request: Request) {
       );
     }
 
-    const formatBerlaku = berlaku_sampai
-      ? berlaku_sampai.includes(" ") || berlaku_sampai.includes("T")
-        ? berlaku_sampai
-        : `${berlaku_sampai} 23:59:59`
-      : null;
+    const formatBerlaku = formatMysqlDatetime(berlaku_sampai);
 
     await query(
       `UPDATE kupon 
@@ -170,9 +191,11 @@ export async function PUT(request: Request) {
   }
 }
 
-// DELETE: Hapus kupon
 export async function DELETE(request: Request) {
   try {
+    const auth = await requireAdmin();
+    if (auth.error) return auth.error;
+
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id)

@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 type Settings = {
   is_open: number;
   ongkir: number;
+  min_belanja_kurir: number;
   no_rekening: string;
   nama_bank: string;
   whatsapp_admin: string;
@@ -15,6 +16,7 @@ type Settings = {
 const defaultSettings: Settings = {
   is_open: 1,
   ongkir: 0,
+  min_belanja_kurir: 150000,
   no_rekening: "",
   nama_bank: "",
   whatsapp_admin: "",
@@ -38,13 +40,56 @@ export default function PengaturanTokoPage() {
   const fetchSettings = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/admin/pengaturan");
+      const res = await fetch(`/api/admin/pengaturan?t=${Date.now()}`, {
+        cache: "no-store",
+      });
       const data = await res.json();
       setSettings({ ...defaultSettings, ...data });
+      if (data.is_open !== undefined) {
+        localStorage.setItem(
+          "alfashop_store_open",
+          Boolean(data.is_open) ? "1" : "0"
+        );
+      }
     } catch (e) {
       console.error(e);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleDirectToggleStore = async (newIsOpen: boolean) => {
+    const val = newIsOpen ? 1 : 0;
+    setSettings((prev) => ({ ...prev, is_open: val }));
+    localStorage.setItem("alfashop_store_open", newIsOpen ? "1" : "0");
+
+    try {
+      const res = await fetch("/api/status-toko", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_open: newIsOpen }),
+      });
+      if (res.ok) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("store_status_updated", { detail: newIsOpen })
+          );
+          try {
+            const bc = new BroadcastChannel("alfashop_sync_channel");
+            bc.postMessage({ type: "STORE_STATUS", isOpen: newIsOpen });
+            bc.close();
+          } catch (e) {}
+        }
+        setNotif({
+          jenis: "sukses",
+          teks: newIsOpen
+            ? "Status Berhasil: Operasional Toko Telah DIBUKA!"
+            : "Status Berhasil: Toko Telah DITUTUP Sementara!",
+        });
+      }
+    } catch (err: any) {
+      console.error(err);
+      setNotif({ jenis: "error", teks: "Gagal memperbarui status toko" });
     }
   };
 
@@ -61,6 +106,25 @@ export default function PengaturanTokoPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan");
       setNotif({ jenis: "sukses", teks: "Pengaturan toko berhasil disimpan!" });
+      localStorage.setItem(
+        "alfashop_store_open",
+        Boolean(settings.is_open) ? "1" : "0"
+      );
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("store_status_updated", {
+            detail: Boolean(settings.is_open),
+          })
+        );
+        try {
+          const bc = new BroadcastChannel("alfashop_sync_channel");
+          bc.postMessage({
+            type: "STORE_STATUS",
+            isOpen: Boolean(settings.is_open),
+          });
+          bc.close();
+        } catch (e) {}
+      }
     } catch (err: any) {
       setNotif({ jenis: "error", teks: err.message });
     } finally {
@@ -107,21 +171,44 @@ export default function PengaturanTokoPage() {
             </div>
           )}
 
-          {/* Section: Info Toko */}
+          {/* Section: Info Toko & Status Operasional */}
           <section className="bg-admin-surface-container-low/60 border border-admin-outline-variant/30 rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-admin-primary/10 flex items-center justify-center text-admin-primary">
-                <span className="material-symbols-outlined icon-fill">
-                  storefront
-                </span>
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-admin-primary/10 flex items-center justify-center text-admin-primary">
+                  <span className="material-symbols-outlined icon-fill">
+                    storefront
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-admin-on-surface">
+                    Informasi &amp; Status Toko
+                  </h3>
+                  <p className="text-xs text-admin-on-surface-variant">
+                    Identitas dan kendali operasional buka/tutup toko
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-admin-on-surface">
-                  Informasi Toko
-                </h3>
-                <p className="text-xs text-admin-on-surface-variant">
-                  Identitas toko yang tampil ke pelanggan
-                </p>
+
+              {/* Toggle Status Buka / Tutup */}
+              <div className="flex items-center gap-3 bg-white p-2 px-3.5 rounded-xl border border-admin-outline-variant/40 shadow-xs">
+                <div className="flex flex-col text-right">
+                  <span className={`text-xs font-bold ${Boolean(settings.is_open) ? "text-green-700" : "text-red-700"}`}>
+                    {Boolean(settings.is_open) ? "TOKO BUKA" : "TOKO TUTUP"}
+                  </span>
+                  <span className="text-[10px] text-admin-on-surface-variant">
+                    {Boolean(settings.is_open) ? "Menerima Pesanan" : "Pesanan Dinonaktifkan"}
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="sr-only peer"
+                    checked={Boolean(settings.is_open)}
+                    onChange={(e) => handleDirectToggleStore(e.target.checked)}
+                  />
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                </label>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -169,31 +256,59 @@ export default function PengaturanTokoPage() {
                 </p>
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-admin-on-surface mb-1.5">
-                Biaya Ongkos Kirim (Rp)
-              </label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-admin-on-surface-variant text-sm font-semibold">
-                  Rp
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  value={settings.ongkir}
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      ongkir: parseInt(e.target.value) || 0,
-                    }))
-                  }
-                  placeholder="0"
-                  className={`${inputClass} pl-12`}
-                />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-admin-on-surface mb-1.5">
+                  Biaya Ongkos Kirim (Rp)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-admin-on-surface-variant text-sm font-semibold">
+                    Rp
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={settings.ongkir}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        ongkir: parseInt(e.target.value) || 0,
+                      }))
+                    }
+                    placeholder="0"
+                    className={`${inputClass} pl-12`}
+                  />
+                </div>
+                <p className="text-xs text-admin-on-surface-variant mt-1.5">
+                  Masukkan 0 jika ongkir gratis.
+                </p>
               </div>
-              <p className="text-xs text-admin-on-surface-variant mt-1.5">
-                Masukkan 0 jika ongkir gratis.
-              </p>
+              <div>
+                <label className="block text-sm font-medium text-admin-on-surface mb-1.5">
+                  Minimal Belanja Kurir Toko (Rp)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-admin-on-surface-variant text-sm font-semibold">
+                    Rp
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={settings.min_belanja_kurir}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        min_belanja_kurir: Math.max(0, parseInt(e.target.value) || 0),
+                      }))
+                    }
+                    placeholder="150000"
+                    className={`${inputClass} pl-12`}
+                  />
+                </div>
+                <p className="text-xs text-admin-on-surface-variant mt-1.5">
+                  Syarat minimal subtotal belanja untuk mengaktifkan Kurir Toko (default Rp 150.000).
+                </p>
+              </div>
             </div>
           </section>
 

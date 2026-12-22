@@ -1,42 +1,68 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
+import { requireAuth, isSameWhatsApp } from "@/lib/auth";
+import { ensureSchema } from "@/lib/schema";
 
-// 🔥 TAMBAHAN BARU: Fungsi GET untuk mengambil data profil
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   try {
-    // Ambil ID dari URL (misal: /api/profil?id=1)
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
+    const auth = await requireAuth();
+    if (auth.error) return auth.error;
 
-    if (!id) {
+    await ensureSchema();
+    const { searchParams } = new URL(request.url);
+    const reqId = searchParams.get("id");
+    const targetId =
+      auth.user.role === "admin" && reqId ? Number(reqId) : auth.user.id;
+
+    // Ambil data utama dari users
+    const users: any = await query(
+      "SELECT id, name, email, whatsapp FROM users WHERE id = ? LIMIT 1",
+      [targetId],
+    );
+    if (users.length === 0) {
       return NextResponse.json(
-        { error: "ID User tidak diberikan" },
-        { status: 400 },
+        { error: "User tidak ditemukan" },
+        { status: 404 },
       );
     }
+    const u = users[0];
 
-    // Cari data user di database (pelanggan)
-    const pelanggan: any = await query(
-      "SELECT id, nama_pelanggan AS nama, no_wa AS whatsapp, alamat FROM pelanggan WHERE id = ?",
-      [id],
+    // Cari alamat tersimpan di pelanggan berdasarkan user_id (bukan pelanggan.id)
+    let pelangganRows: any = await query(
+      "SELECT id, nama_pelanggan AS nama, no_wa AS whatsapp, alamat FROM pelanggan WHERE user_id = ? LIMIT 1",
+      [targetId],
     );
 
-    if (pelanggan.length === 0) {
-      // Jika belum ada di tabel pelanggan (karena baru register), ambil dari tabel users
-      const users: any = await query(
-        'SELECT id, name AS nama, whatsapp, "" AS alamat FROM users WHERE id = ?',
-        [id],
+    // Migrasi otomatis data lama bila user_id belum tertaut namun no_wa cocok
+    if (pelangganRows.length === 0 && u.whatsapp) {
+      const legacyRows: any = await query(
+        "SELECT id, nama_pelanggan AS nama, no_wa AS whatsapp, alamat, user_id FROM pelanggan",
       );
-      if (users.length === 0) {
-        return NextResponse.json(
-          { error: "User tidak ditemukan" },
-          { status: 404 },
-        );
+      const matched = legacyRows.find(
+        (r: any) => !r.user_id && isSameWhatsApp(r.whatsapp, u.whatsapp),
+      );
+      if (matched) {
+        await query("UPDATE pelanggan SET user_id = ? WHERE id = ?", [
+          targetId,
+          matched.id,
+        ]);
+        pelangganRows = [matched];
       }
-      return NextResponse.json(users[0], { status: 200 });
     }
 
-    return NextResponse.json(pelanggan[0], { status: 200 });
+    const p = pelangganRows[0];
+    return NextResponse.json(
+      {
+        id: u.id,
+        nama: p?.nama || u.name || "",
+        email: u.email || "",
+        whatsapp: u.whatsapp || p?.whatsapp || "",
+        alamat: p?.alamat || "",
+      },
+      { status: 200 },
+    );
   } catch (error: any) {
     console.error("Error Get Profil:", error.message);
     return NextResponse.json(
@@ -46,39 +72,44 @@ export async function GET(request: Request) {
   }
 }
 
-// (Fungsi PATCH yang kemarin biarkan tetap ada di bawah sini...)
 export async function PATCH(request: Request) {
   try {
+    const auth = await requireAuth();
+    if (auth.error) return auth.error;
+
+    await ensureSchema();
     const body = await request.json();
     const { id, nama, whatsapp, alamat } = body;
 
-    if (!id) {
+    const targetId =
+      auth.user.role === "admin" && id ? Number(id) : auth.user.id;
+
+    if (auth.user.role !== "admin" && id && Number(id) !== auth.user.id) {
       return NextResponse.json(
-        { error: "ID User tidak ditemukan" },
-        { status: 400 },
+        { error: "Tidak berhak mengubah profil pengguna lain" },
+        { status: 403 },
       );
     }
 
-    // Update data ke tabel pelanggan
-    const updateResult: any = await query(
-      "UPDATE pelanggan SET nama_pelanggan = ?, no_wa = ?, alamat = ? WHERE id = ?",
-      [nama, whatsapp, alamat, id],
-    );
-
-    // Jika belum ada di tabel pelanggan (misal baru register), maka insert
-    if (updateResult.affectedRows === 0) {
-      await query(
-        "INSERT INTO pelanggan (id, nama_pelanggan, no_wa, alamat) VALUES (?, ?, ?, ?)",
-        [id, nama, whatsapp, alamat],
-      );
-    }
-
-    // Update juga tabel users agar sinkron
+    // Update tabel users
     await query("UPDATE users SET name = ?, whatsapp = ? WHERE id = ?", [
       nama,
       whatsapp,
-      id,
+      targetId,
     ]);
+
+    // Update tabel pelanggan berdasarkan user_id
+    const updateResult: any = await query(
+      "UPDATE pelanggan SET nama_pelanggan = ?, no_wa = ?, alamat = ? WHERE user_id = ?",
+      [nama, whatsapp || "-", alamat || "", targetId],
+    );
+
+    if (updateResult.affectedRows === 0) {
+      await query(
+        "INSERT INTO pelanggan (user_id, nama_pelanggan, no_wa, alamat) VALUES (?, ?, ?, ?)",
+        [targetId, nama, whatsapp || "-", alamat || ""],
+      );
+    }
 
     return NextResponse.json(
       { success: true, message: "Profil berhasil diperbarui" },
