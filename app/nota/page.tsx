@@ -61,9 +61,13 @@ function NotaContent() {
 
   const orderNum = `#ORD-${data.id.toString().padStart(4, "0")}`;
   const poinDidapat =
-    data.poin_didapat !== undefined
+    data.poin_didapat !== undefined && data.poin_didapat !== null
       ? Number(data.poin_didapat)
-      : Math.floor(Number(data.total_harga || 0) / 10000);
+      : data.metode_pengiriman === "kasir"
+        ? 0
+        : Number(data.subtotal || data.total_harga || 0) >= 25000
+          ? 10
+          : 0;
   const statusStr = String(data.status || "Menunggu").toLowerCase();
   const statusBadge = statusStr.includes("selesai")
     ? { label: "LUNAS", cls: "bg-secondary-container text-on-secondary-container", icon: "verified" }
@@ -245,6 +249,12 @@ function NotaContent() {
               <div className="flex justify-between text-secondary font-bold">
                 <span>Diskon Voucher {data.kode_voucher ? `(${data.kode_voucher})` : ""}</span>
                 <span>- Rp {Number(data.diskon_voucher || data.potongan_harga).toLocaleString("id-ID")}</span>
+              </div>
+            )}
+            {Number(data.potongan_poin || 0) > 0 && (
+              <div className="flex justify-between text-tertiary font-bold">
+                <span>Potongan Poin ({data.poin_digunakan || 0} Poin)</span>
+                <span>- Rp {Number(data.potongan_poin).toLocaleString("id-ID")}</span>
               </div>
             )}
             <div className="pt-2 mt-1 border-t border-surface-container-high flex justify-between items-baseline">

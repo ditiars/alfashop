@@ -11,6 +11,12 @@ export default function RiwayatPage() {
   const [statusFilter, setStatusFilter] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [cancelModal, setCancelModal] = useState<number | null>(null);
+  const [reorderModal, setReorderModal] = useState<{
+    orderId: number;
+    availableItems: any[];
+    increasedItems: any[];
+    unavailableItems: any[];
+  } | null>(null);
 
   const loadData = (nomorWA: string, showSpinner = true) => {
     if (showSpinner) setLoading(true);
@@ -88,27 +94,91 @@ export default function RiwayatPage() {
     }
   };
 
-  const handlePesanUlang = (items: any[]) => {
-    if (!items || items.length === 0)
-      return alert("Data barang tidak ditemukan untuk dipesan ulang.");
+  const commitReorderToCart = (itemsToAdd: any[]) => {
     const keranjangLama = JSON.parse(localStorage.getItem("keranjang") || "[]");
-    items.forEach((item) => {
-      const existingIdx = keranjangLama.findIndex((k: any) => k.id === (item.produk_id || item.id));
+    itemsToAdd.forEach((item) => {
+      const prodId = Number(item.produk_id || item.id);
+      const varId = item.variasi_id ? Number(item.variasi_id) : null;
+      const qtyAdd = Math.max(1, Number(item.jumlah || item.qty || 1));
+      const maxStok = Number(item.stok_sekarang ?? item.stok ?? 999);
+      const promoNominal = Number(item.promo_nominal || 0);
+      const baseHarga = Number(item.harga ?? item.harga_asli ?? item.harga_sekarang ?? 0);
+      const hargaGrosir = Number(item.harga_grosir || 0);
+      const minGrosir = Number(item.min_grosir || 0);
+
+      const existingIdx = keranjangLama.findIndex(
+        (k: any) =>
+          Number(k.id) === prodId &&
+          (k.variasi_id ? Number(k.variasi_id) : null) === varId,
+      );
+
       if (existingIdx !== -1) {
-        keranjangLama[existingIdx].qty += item.jumlah || item.qty || 1;
+        const nextQty = Math.min(maxStok, Number(keranjangLama[existingIdx].qty || 1) + qtyAdd);
+        keranjangLama[existingIdx].qty = nextQty;
+        keranjangLama[existingIdx].stok = maxStok;
+        keranjangLama[existingIdx].harga_grosir = hargaGrosir;
+        keranjangLama[existingIdx].min_grosir = minGrosir;
+        keranjangLama[existingIdx].promo_nominal = promoNominal;
+        keranjangLama[existingIdx].harga =
+          hargaGrosir > 0 && minGrosir > 0 && nextQty >= minGrosir
+            ? Math.max(0, hargaGrosir - promoNominal)
+            : baseHarga;
       } else {
+        const finalQty = Math.min(maxStok, qtyAdd);
+        const unitHarga =
+          hargaGrosir > 0 && minGrosir > 0 && finalQty >= minGrosir
+            ? Math.max(0, hargaGrosir - promoNominal)
+            : baseHarga;
         keranjangLama.push({
-          id: item.produk_id || item.id,
+          id: prodId,
+          variasi_id: varId,
+          nama_variasi: item.nama_variasi || undefined,
           nama_produk: item.nama_produk,
           gambar: item.gambar || item.gambar_url || "",
-          harga: item.harga || item.subtotal / (item.jumlah || 1),
-          qty: item.jumlah || item.qty || 1,
+          gambar_url: item.gambar_url || item.gambar || "",
+          harga: unitHarga,
+          harga_asli: item.harga_asli ?? baseHarga,
+          harga_grosir: hargaGrosir,
+          min_grosir: minGrosir,
+          promo_nominal: promoNominal,
+          stok: maxStok,
+          qty: finalQty,
         });
       }
     });
     localStorage.setItem("keranjang", JSON.stringify(keranjangLama));
     window.dispatchEvent(new Event("storage"));
+    setReorderModal(null);
     router.push("/checkout");
+  };
+
+  const handlePesanUlang = (orderId: number, items: any[]) => {
+    if (!items || items.length === 0)
+      return alert("Data barang tidak ditemukan untuk dipesan ulang.");
+
+    const availableItems = items.filter(
+      (it) => it.tersedia_sekarang !== false && Number(it.stok ?? 0) > 0,
+    );
+    const unavailableItems = items.filter(
+      (it) => it.tersedia_sekarang === false || Number(it.stok ?? 0) <= 0,
+    );
+    const increasedItems = availableItems.filter((it) => Boolean(it.harga_naik));
+
+    if (availableItems.length === 0) {
+      return alert("Maaf, semua produk pada pesanan ini sedang habis atau tidak tersedia.");
+    }
+
+    if (increasedItems.length > 0 || unavailableItems.length > 0) {
+      setReorderModal({
+        orderId,
+        availableItems,
+        increasedItems,
+        unavailableItems,
+      });
+      return;
+    }
+
+    commitReorderToCart(availableItems);
   };
 
   // Filter status mapping
@@ -277,7 +347,15 @@ export default function RiwayatPage() {
             const badge = getStatusBadge(order.status);
             const firstItem = order.items?.[0];
             const itemCount = order.items?.length || 0;
-            const poinDidapat = order.poin_didapat || Math.floor(Number(order.total_harga || 0) / 10000);
+            const poinDidapat =
+              order.poin_didapat !== undefined && order.poin_didapat !== null
+                ? Number(order.poin_didapat)
+                : order.metode_pengiriman === "kasir"
+                  ? 0
+                  : Number(order.subtotal_produk || order.total_harga || 0) >= 25000
+                    ? 10
+                    : 0;
+            const hasPriceIncrease = order.items?.some((it: any) => Boolean(it.harga_naik));
             const canCancel =
               (order.status || "").trim().toLowerCase() === "menunggu" ||
               order.status === "";
@@ -339,7 +417,7 @@ export default function RiwayatPage() {
                           ? `+ ${itemCount - 1} produk lainnya (${order.items?.reduce((a: number, b: any) => a + (b.jumlah || 1), 0)} pcs)`
                           : `Jumlah: ${firstItem?.jumlah || 1} pcs`}
                       </p>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex items-center flex-wrap gap-1.5 mt-1">
                         <span className="text-[10px] text-secondary font-bold flex items-center gap-0.5 bg-secondary/10 px-2 py-0.5 rounded-full">
                           <span
                             className="material-symbols-outlined text-[12px]"
@@ -349,6 +427,14 @@ export default function RiwayatPage() {
                           </span>
                           +{poinDidapat} AlfaPoin
                         </span>
+                        {hasPriceIncrease && (
+                          <span className="text-[10px] text-amber-800 font-bold flex items-center gap-0.5 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                            <span className="material-symbols-outlined text-[12px]">
+                              trending_up
+                            </span>
+                            Harga Naik
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -365,13 +451,25 @@ export default function RiwayatPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center flex-wrap justify-end gap-1.5">
                     {canCancel && (
                       <button
                         onClick={() => setCancelModal(order.id)}
                         className="h-8 px-2.5 rounded-xl text-error hover:bg-error-container text-xs font-bold transition-colors"
                       >
                         Batalkan
+                      </button>
+                    )}
+                    {order.items && order.items.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handlePesanUlang(order.id, order.items)}
+                        className="h-8 px-3 rounded-xl bg-secondary/15 text-secondary border border-secondary/30 hover:bg-secondary/25 text-xs font-bold flex items-center gap-1 active:scale-95 transition-all"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">
+                          replay
+                        </span>
+                        Beli Lagi
                       </button>
                     )}
                     <Link
@@ -397,6 +495,92 @@ export default function RiwayatPage() {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {/* Modal Pemberitahuan Kenaikan Harga saat Beli Lagi */}
+      {reorderModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest rounded-3xl p-5 sm:p-6 w-full max-w-md shadow-2xl border border-surface-container-high flex flex-col gap-3.5 animate-in fade-in zoom-in-95 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[22px]">
+                  trending_up
+                </span>
+              </div>
+              <div className="flex-1">
+                <h3 className="text-base sm:text-lg font-bold text-on-surface leading-tight">
+                  Pemberitahuan Perubahan Harga
+                </h3>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  Pesanan #ORD-{reorderModal.orderId.toString().padStart(4, "0")} memiliki barang dengan harga terbaru yang berbeda dari pembelian sebelumnya.
+                </p>
+              </div>
+            </div>
+
+            {reorderModal.increasedItems.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  Harga Naik ({reorderModal.increasedItems.length} Produk)
+                </span>
+                {reorderModal.increasedItems.map((it, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-on-surface truncate">
+                        {it.nama_produk}
+                        {it.nama_variasi ? ` (${it.nama_variasi})` : ""}
+                      </div>
+                      <div className="text-[11px] text-on-surface-variant mt-0.5">
+                        Dulu:{" "}
+                        <span className="line-through">
+                          Rp {Number(it.harga_beli_lama).toLocaleString("id-ID")}
+                        </span>{" "}
+                        → Sekarang:{" "}
+                        <strong className="text-amber-900">
+                          Rp {Number(it.harga_sekarang).toLocaleString("id-ID")}
+                        </strong>
+                      </div>
+                    </div>
+                    <span className="shrink-0 px-2 py-1 rounded-lg bg-amber-200/80 text-amber-900 font-extrabold text-[11px]">
+                      +Rp {Number(it.selisih_harga).toLocaleString("id-ID")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {reorderModal.unavailableItems.length > 0 && (
+              <div className="p-3 rounded-2xl bg-error-container/50 border border-error/20 text-xs text-on-error-container">
+                <span className="font-bold block mb-0.5">
+                  Produk Tidak Tersedia / Stok Habis:
+                </span>
+                {reorderModal.unavailableItems
+                  .map((it) => it.nama_produk || "Produk")
+                  .join(", ")}{" "}
+                tidak akan dimasukkan ke keranjang.
+              </div>
+            )}
+
+            <div className="flex gap-2.5 mt-1">
+              <button
+                type="button"
+                onClick={() => setReorderModal(null)}
+                className="flex-1 py-2.5 rounded-xl border border-surface-container-high text-on-surface text-xs sm:text-sm font-semibold hover:bg-surface-container transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => commitReorderToCart(reorderModal.availableItems)}
+                className="flex-1 py-2.5 rounded-xl bg-primary-container text-on-primary text-xs sm:text-sm font-bold active:scale-95 transition-transform shadow-sm"
+              >
+                Lanjut Beli Harga Baru
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

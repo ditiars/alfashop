@@ -450,6 +450,12 @@ Toko: ${storeSettings.nama_toko} (${storeSettings.alamat_toko})`;
                   <span>- Rp {Number(order.potongan_harga).toLocaleString("id-ID")}</span>
                 </div>
               )}
+              {Number(order.potongan_poin || 0) > 0 && (
+                <div className="flex justify-between items-center text-xs font-semibold text-purple-700">
+                  <span>Potongan AlfaPoin ({order.poin_digunakan || 0} Poin)</span>
+                  <span>- Rp {Number(order.potongan_poin).toLocaleString("id-ID")}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center text-xs font-semibold text-admin-on-surface-variant">
                 <span>Ongkos Kirim Toko</span>
                 {order.metode_pengiriman === "ambil" || (order.alamat && order.alamat.toLowerCase().includes("ambil")) ? (

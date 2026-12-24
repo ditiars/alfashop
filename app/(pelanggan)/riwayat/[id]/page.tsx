@@ -81,7 +81,14 @@ export default function RiwayatDetailPage({
 
   const orderNum = `#ORD-${order.id.toString().padStart(4, "0")}`;
   const totalItemCount = order.items?.reduce((a: number, b: any) => a + (b.jumlah || 1), 0) || 0;
-  const poinDidapat = order.poin_didapat || Math.floor(Number(order.total_harga || 0) / 10000);
+  const poinDidapat =
+    order.poin_didapat !== undefined && order.poin_didapat !== null
+      ? Number(order.poin_didapat)
+      : order.metode_pengiriman === "kasir"
+        ? 0
+        : Number(order.subtotal || order.total_harga || 0) >= 25000
+          ? 10
+          : 0;
 
   return (
     <div className="flex flex-col w-full space-y-4 font-sans">
@@ -362,6 +369,12 @@ export default function RiwayatDetailPage({
               <div className="flex justify-between text-secondary font-bold">
                 <span>Diskon Voucher {order.kode_voucher ? `(${order.kode_voucher})` : ""}</span>
                 <span>- Rp {Number(order.diskon_voucher || order.potongan_harga).toLocaleString("id-ID")}</span>
+              </div>
+            )}
+            {Number(order.potongan_poin || 0) > 0 && (
+              <div className="flex justify-between text-tertiary font-bold">
+                <span>Potongan Poin ({order.poin_digunakan || 0} Poin)</span>
+                <span>- Rp {Number(order.potongan_poin).toLocaleString("id-ID")}</span>
               </div>
             )}
             <div className="pt-2 mt-1 border-t border-surface-container-high flex justify-between items-baseline">

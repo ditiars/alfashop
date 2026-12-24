@@ -37,9 +37,11 @@ function SuksesContent() {
     : "#ALFA-" + Date.now().toString().slice(-8);
 
   const poinDidapat =
-    orderData?.poin_didapat !== undefined
+    orderData?.poin_didapat !== undefined && orderData?.poin_didapat !== null
       ? Number(orderData.poin_didapat)
-      : Math.floor(Number(orderData?.total_harga || 0) / 10000);
+      : Number(orderData?.subtotal_produk || orderData?.total_harga || 0) >= 25000
+        ? 10
+        : 0;
 
   return (
     <div className="w-full max-w-xl md:max-w-2xl mx-auto space-y-4 font-sans pb-12">

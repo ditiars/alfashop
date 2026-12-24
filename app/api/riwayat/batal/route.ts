@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     }
 
     const orders: any = await query(
-      "SELECT id, user_id, whatsapp, status, kode_voucher FROM pesanan WHERE id = ? LIMIT 1",
+      "SELECT id, user_id, whatsapp, status, kode_voucher, poin_digunakan FROM pesanan WHERE id = ? LIMIT 1",
       [pesananId],
     );
 
@@ -65,7 +65,12 @@ export async function POST(request: Request) {
       pesananId,
     ]);
 
-    await restoreOrderResourcesOnCancel(Number(pesananId), order.kode_voucher);
+    await restoreOrderResourcesOnCancel(
+      Number(pesananId),
+      order.kode_voucher,
+      order.user_id ? Number(order.user_id) : auth.user.id,
+      order.poin_digunakan,
+    );
 
     return NextResponse.json({
       success: true,

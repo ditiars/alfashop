@@ -278,16 +278,16 @@ export default function HalamanPoinPelanggan() {
               </span>
               <div>
                 <p className="font-bold text-on-surface">
-                  Dapatkan 1 Poin tiap Rp 10.000 Belanja
+                  Dapatkan 10 Poin Tiap Belanja Min. Rp 25.000
                 </p>
                 <p className="text-[11px] text-on-surface-variant mt-0.5">
-                  Poin otomatis terkumpul setiap kali belanja di website maupun kasir toko.
+                  Berlaku khusus belanja di website. Setiap 1 Poin bernilai Rp 20 (bisa dipakai langsung di checkout min. Rp 50.000) atau ditukar voucher.
                 </p>
               </div>
             </div>
             <div className="mt-2 text-right">
               <span className="text-[11px] font-bold text-secondary">
-                Otomatis Bertambah
+                1 Poin = Rp 20
               </span>
             </div>
           </div>
@@ -681,7 +681,7 @@ export default function HalamanPoinPelanggan() {
               Kartu AlfaMember Digital
             </h3>
             <p className="text-xs text-on-surface-variant">
-              Tunjukkan barcode / QR ini ke kasir toko saat belanja offline untuk perolehan poin otomatis.
+              Tunjukkan ID Member ini ke kasir toko untuk identifikasi akun Anda di sistem. (Perolehan &amp; pemakaian poin berlaku khusus transaksi website).
             </p>
             <div className="p-4 bg-white rounded-2xl border-2 border-dashed border-on-surface-variant/30 my-2 shadow-inner">
               <span className="material-symbols-outlined text-[100px] text-on-surface">

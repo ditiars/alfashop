@@ -6,6 +6,7 @@ import {
   restoreOrderResourcesOnCancel,
   sendWhatsAppMessage,
 } from "@/lib/order-helpers";
+import { calculateEarnedPoints } from "@/lib/points";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +97,7 @@ export async function PATCH(request: Request) {
     }
 
     const pesananRows: any = await query(
-      "SELECT id, user_id, nama_pelanggan, whatsapp, total_harga, kode_voucher, status FROM pesanan WHERE id = ?",
+      "SELECT id, user_id, nama_pelanggan, whatsapp, subtotal_produk, ongkir, potongan_harga, total_harga, kode_voucher, poin_digunakan, metode_pengiriman, alamat, status FROM pesanan WHERE id = ?",
       [id],
     );
 
@@ -110,8 +111,19 @@ export async function PATCH(request: Request) {
     const pesananSebelumnya = pesananRows[0];
     const prevStatusLower = (pesananSebelumnya.status || "").trim().toLowerCase();
     const nextStatusLower = status.trim().toLowerCase();
-    const { user_id, nama_pelanggan, whatsapp, total_harga, kode_voucher } =
-      pesananSebelumnya;
+    const {
+      user_id,
+      nama_pelanggan,
+      whatsapp,
+      subtotal_produk,
+      ongkir,
+      potongan_harga,
+      total_harga,
+      kode_voucher,
+      poin_digunakan,
+      metode_pengiriman,
+      alamat,
+    } = pesananSebelumnya;
 
     if (prevStatusLower === "dibatalkan" && nextStatusLower !== "dibatalkan") {
       return NextResponse.json(
@@ -129,21 +141,38 @@ export async function PATCH(request: Request) {
 
     await query("UPDATE pesanan SET status = ? WHERE id = ?", [status, id]);
 
-    // Kembalikan stok & voucher jika dibatalkan oleh admin
+    // Kembalikan stok, voucher & poin yang dipakai jika dibatalkan oleh admin
     if (nextStatusLower === "dibatalkan" && prevStatusLower !== "dibatalkan") {
-      await restoreOrderResourcesOnCancel(Number(id), kode_voucher);
+      await restoreOrderResourcesOnCancel(
+        Number(id),
+        kode_voucher,
+        user_id ? Number(user_id) : null,
+        poin_digunakan,
+      );
     }
 
-    // LOGIKA POIN LOYALITAS OTOMATIS:
+    // LOGIKA POIN LOYALITAS OTOMATIS (Hanya transaksi Website, min subtotal Rp 25.000 => flat 10 poin):
     let poinDidapat = 0;
     let saldoPoinTerbaru = 0;
     let userPenerimaPoin: any = null;
+    const isKasirOrder =
+      String(metode_pengiriman || "").toLowerCase() === "kasir" ||
+      String(alamat || "").toLowerCase().includes("pos kasir");
 
-    if (nextStatusLower === "selesai") {
-      poinDidapat = Math.floor(Number(total_harga || 0) / 10000);
+    if (nextStatusLower === "selesai" && !isKasirOrder) {
+      const subtotalBasis =
+        Number(subtotal_produk || 0) > 0
+          ? Number(subtotal_produk)
+          : Math.max(
+              0,
+              Number(total_harga || 0) +
+                Number(potongan_harga || 0) -
+                Number(ongkir || 0),
+            );
+      poinDidapat = calculateEarnedPoints(subtotalBasis);
 
       const cekRiwayatPoin: any = await query(
-        "SELECT id FROM riwayat_poin WHERE pesanan_id = ? LIMIT 1",
+        "SELECT id FROM riwayat_poin WHERE pesanan_id = ? AND tipe = 'masuk' LIMIT 1",
         [id],
       );
 
@@ -191,7 +220,7 @@ export async function PATCH(request: Request) {
               id,
               poinDidapat,
               saldoPoinTerbaru,
-              `Dapat poin dari pesanan #ORD-${id.toString().padStart(4, "0")} (Belanja Rp ${Number(total_harga).toLocaleString("id-ID")})`,
+              `Dapat poin dari pesanan #ORD-${id.toString().padStart(4, "0")} (Subtotal Rp ${subtotalBasis.toLocaleString("id-ID")})`,
             ],
           );
         }

@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { query } from "@/lib/mysql";
 import { requireAdmin } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function GET() {
   try {
     const auth = await requireAdmin();
@@ -20,7 +23,12 @@ export async function GET() {
       [batasStok, batasStok],
     );
 
-    return NextResponse.json(produkMenipis || [], { status: 200 });
+    return NextResponse.json(produkMenipis || [], {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      },
+    });
   } catch (error: any) {
     console.error("Error DB Stok Menipis:", error.message);
     return NextResponse.json({ error: "Gagal cek stok" }, { status: 500 });

@@ -770,10 +770,10 @@ export default function KasirPOSPage() {
               </span>
             </div>
 
-            {/* Input Member ID & WhatsApp Pelanggan (Poin Otomatis + Struk WA) */}
+            {/* Input Member ID & WhatsApp Pelanggan (Identifikasi Member + Struk WA) */}
             <div className="flex flex-col gap-2 mt-2">
               <span className="text-xs font-bold text-admin-on-surface-variant">
-                ID Member AlfaPoin (Opsional)
+                ID Member Pelanggan (Opsional)
               </span>
               <input
                 type="text"

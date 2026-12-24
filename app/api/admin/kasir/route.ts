@@ -131,7 +131,8 @@ export async function POST(request: Request) {
 
     const totalFinal =
       subtotalAktual > 0 ? subtotalAktual : Number(total_harga || 0);
-    const poinDidapat = Math.floor(totalFinal / 10000);
+    // Poin hanya berlaku untuk transaksi website (tidak berlaku di Kasir POS)
+    const poinDidapat = 0;
     const finalCustomerName =
       matchedUser?.name || nama_pelanggan?.trim() || "Pembeli Offline (Kasir)";
     const finalWA = whatsapp?.trim() || matchedUser?.whatsapp || "-";
@@ -246,27 +247,8 @@ export async function POST(request: Request) {
       }
     }
 
-    // 3. Berikan Poin Loyalitas Otomatis jika pelanggan terdaftar ditemukan
-    let poinAwarded = 0;
-    if (matchedUser && poinDidapat > 0) {
-      const newPoin = (matchedUser.poin || 0) + poinDidapat;
-      const newTotal = (matchedUser.total_poin_diperoleh || 0) + poinDidapat;
-      await query(
-        "UPDATE users SET poin = ?, total_poin_diperoleh = ? WHERE id = ?",
-        [newPoin, newTotal, matchedUser.id],
-      );
-      await query(
-        "INSERT INTO riwayat_poin (user_id, pesanan_id, tipe, jumlah_poin, saldo_akhir, keterangan) VALUES (?, ?, 'masuk', ?, ?, ?)",
-        [
-          matchedUser.id,
-          orderId,
-          poinDidapat,
-          newPoin,
-          `Dapat poin dari belanja Kasir #ORD-${orderId.toString().padStart(4, "0")} (Rp ${totalFinal.toLocaleString("id-ID")})`,
-        ],
-      );
-      poinAwarded = poinDidapat;
-    }
+    // 3. Poin loyalitas hanya berlaku di Website (POS Kasir tidak menambah poin)
+    const poinAwarded = 0;
 
     // 4. Kirim Notif Stok Menipis ke WA Admin (Jika Ada)
     if (lowStockItems.length > 0) {

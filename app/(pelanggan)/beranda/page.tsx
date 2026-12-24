@@ -636,7 +636,7 @@ export default function DashboardPelanggan() {
                 <span className="material-symbols-outlined text-[15px] text-tertiary-fixed">
                   savings
                 </span>
-                1 Poin per kelipatan Rp 10.000 belanja
+                Belanja website min. Rp 25.000 → +10 Poin (1 Poin = Rp 20)
               </span>
               <Link href="/poin" className="text-primary-fixed font-bold hover:underline">
                 Katalog Reward →

@@ -1,6 +1,6 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import { Bell, ShoppingBag, X, AlertTriangle } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Bell, ShoppingBag, X, AlertTriangle, Volume2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export default function NotifAdmin() {
@@ -13,6 +13,7 @@ export default function NotifAdmin() {
   const [stokMenipisData, setStokMenipisData] = useState<any>(null);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
 
   const lastOrderId = useRef<number | null>(null);
   const lastBatalTime = useRef<string | null>(null);
@@ -20,19 +21,159 @@ export default function NotifAdmin() {
   const isInitialStockCheck = useRef<boolean>(true);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioUnlockedRef = useRef<boolean>(false);
+
+  // Fallback nada dering sintetis via Web Audio API agar tetap berbunyi meski mp3 gagal
+  const playChimeFallback = useCallback(() => {
+    try {
+      const AudioCtx =
+        window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) return false;
+
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+
+      const now = ctx.currentTime;
+      const notes = [880, 1174.66]; // Nada A5 -> D6 (ding-dong)
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.16 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.16);
+        osc.stop(now + idx * 0.16 + 0.46);
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const unlockAudio = useCallback(() => {
+    if (typeof window === "undefined") return;
+
+    if (!audioRef.current) {
+      const a = new Audio("/notif.mp3");
+      a.preload = "auto";
+      audioRef.current = a;
+    }
+
+    if (!audioUnlockedRef.current) {
+      try {
+        const AudioCtx =
+          window.AudioContext || (window as any).webkitAudioContext;
+        if (AudioCtx) {
+          if (!audioCtxRef.current) {
+            audioCtxRef.current = new AudioCtx();
+          }
+          if (audioCtxRef.current.state === "suspended") {
+            audioCtxRef.current.resume().catch(() => {});
+          }
+        }
+      } catch {}
+
+      const a = audioRef.current;
+      if (a) {
+        const prevVol = a.volume;
+        a.volume = 0;
+        a.play()
+          .then(() => {
+            a.pause();
+            a.currentTime = 0;
+            a.volume = prevVol || 1;
+            audioUnlockedRef.current = true;
+            setAudioBlocked(false);
+          })
+          .catch(() => {
+            a.volume = prevVol || 1;
+          });
+      }
+    }
+  }, []);
+
+  const playSound = useCallback(() => {
+    if (
+      typeof window !== "undefined" &&
+      localStorage.getItem("admin_audio_muted") === "true"
+    ) {
+      return;
+    }
+
+    if (!audioRef.current) {
+      const a = new Audio("/notif.mp3");
+      a.preload = "auto";
+      audioRef.current = a;
+    }
+
+    const audio = audioRef.current;
+    audio.volume = 1;
+    try {
+      audio.currentTime = 0;
+    } catch {}
+
+    audio
+      .play()
+      .then(() => {
+        audioUnlockedRef.current = true;
+        setAudioBlocked(false);
+      })
+      .catch(() => {
+        const ok = playChimeFallback();
+        if (!ok || !audioUnlockedRef.current) {
+          setAudioBlocked(true);
+        }
+      });
+  }, [playChimeFallback]);
+
+  // Preload & unlock audio pada interaksi pertama admin + event tes suara
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    audioRef.current = new Audio("/notif.mp3");
+    audioRef.current.preload = "auto";
+
+    const handleFirstGesture = () => {
+      unlockAudio();
+    };
+    const handleTestAudio = () => {
+      unlockAudio();
+      playSound();
+    };
+
+    window.addEventListener("pointerdown", handleFirstGesture, { passive: true });
+    window.addEventListener("keydown", handleFirstGesture, { passive: true });
+    window.addEventListener("admin_audio_test", handleTestAudio);
+
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
+      window.removeEventListener("admin_audio_test", handleTestAudio);
+    };
+  }, [unlockAudio, playSound]);
+
   // Load notifications from localStorage on mount so they persist
   useEffect(() => {
     const savedNotifs = localStorage.getItem("adminNotifications");
     if (savedNotifs) {
       try {
         const parsed = JSON.parse(savedNotifs);
-        // Convert string dates back to Date objects
         const hydrated = parsed.map((n: any) => ({
           ...n,
           time: new Date(n.time),
         }));
         setNotifications(hydrated);
-      } catch (e) {}
+      } catch {}
     }
   }, []);
 
@@ -42,18 +183,6 @@ export default function NotifAdmin() {
   }, [notifications]);
 
   const hasUnread = notifications.some((n) => !n.isRead);
-
-  const playSound = () => {
-    if (typeof window !== "undefined" && localStorage.getItem("admin_audio_muted") === "true") {
-      return;
-    }
-    const audio = new Audio("/notif.mp3");
-    audio
-      .play()
-      .catch((e) =>
-        console.log("Browser butuh klik pertama untuk mutar suara", e),
-      );
-  };
 
   // Close dropdown if clicked outside
   useEffect(() => {
@@ -72,14 +201,16 @@ export default function NotifAdmin() {
   useEffect(() => {
     const cekPesanan = async () => {
       try {
-        const res = await fetch("/api/admin/pesanan-baru");
+        const res = await fetch(`/api/admin/pesanan-baru?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         if (res.ok) {
           const data = await res.json();
           if (data && data.id) {
             if (lastOrderId.current === null) {
-              lastOrderId.current = data.id;
-            } else if (data.id > lastOrderId.current) {
-              lastOrderId.current = data.id;
+              lastOrderId.current = Number(data.id);
+            } else if (Number(data.id) > lastOrderId.current) {
+              lastOrderId.current = Number(data.id);
               setPesananBaru(data);
               setShowPopup(true);
 
@@ -89,7 +220,7 @@ export default function NotifAdmin() {
                     type: "baru",
                     id: data.id,
                     title: "Pesanan Baru Masuk!",
-                    message: `Dari: ${data.nama_pelanggan} - Rp ${data.total_harga?.toLocaleString("id-ID")}`,
+                    message: `Dari: ${data.nama_pelanggan} - Rp ${Number(data.total_harga || 0).toLocaleString("id-ID")}`,
                     time: new Date(),
                     data: data,
                     isRead: false,
@@ -102,7 +233,7 @@ export default function NotifAdmin() {
 
               setTimeout(() => {
                 setShowPopup(false);
-              }, 4000);
+              }, 6000);
             }
           }
         }
@@ -113,7 +244,9 @@ export default function NotifAdmin() {
 
     const cekBatal = async () => {
       try {
-        const res = await fetch("/api/admin/batal-baru");
+        const res = await fetch(`/api/admin/batal-baru?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         if (res.ok) {
           const data = await res.json();
           if (data && data.updated_at) {
@@ -146,7 +279,7 @@ export default function NotifAdmin() {
 
               setTimeout(() => {
                 setShowBatalPopup(false);
-              }, 4000);
+              }, 5000);
             }
           }
         }
@@ -157,7 +290,9 @@ export default function NotifAdmin() {
 
     const cekStok = async () => {
       try {
-        const res = await fetch("/api/admin/stok-menipis");
+        const res = await fetch(`/api/admin/stok-menipis?t=${Date.now()}`, {
+          cache: "no-store",
+        });
         if (res.ok) {
           const data = await res.json();
           if (data && data.length > 0) {
@@ -193,7 +328,7 @@ export default function NotifAdmin() {
               setStokMenipisData(lastNewLowStock);
               setShowStokPopup(true);
               playSound();
-              setTimeout(() => setShowStokPopup(false), 4000);
+              setTimeout(() => setShowStokPopup(false), 5000);
             }
           }
           isInitialStockCheck.current = false;
@@ -203,20 +338,24 @@ export default function NotifAdmin() {
       }
     };
 
+    // Jalankan langsung saat mount agar baseline langsung tercatat
+    cekPesanan();
+    cekBatal();
+    cekStok();
+
     const interval = setInterval(() => {
       cekPesanan();
       cekBatal();
       cekStok();
-    }, 5000);
+    }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [playSound]);
 
   const handleKlikDetail = (
     id: number,
     type: "baru" | "batal" | "stok",
     uniqueIndex?: number,
   ) => {
-    // Mark specific notification as read
     if (uniqueIndex !== undefined) {
       setNotifications((prev) => {
         const newNotifs = [...prev];
@@ -241,14 +380,31 @@ export default function NotifAdmin() {
   };
 
   const toggleDropdown = () => {
+    unlockAudio();
     setIsDropdownOpen(!isDropdownOpen);
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative flex items-center gap-1.5" ref={dropdownRef}>
+      {audioBlocked && (
+        <button
+          type="button"
+          onClick={() => {
+            unlockAudio();
+            playSound();
+          }}
+          className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold animate-pulse cursor-pointer"
+          title="Klik untuk mengizinkan suara notifikasi di browser"
+        >
+          <Volume2 size={13} />
+          <span>Aktifkan Suara</span>
+        </button>
+      )}
+
       <button
         onClick={toggleDropdown}
-        className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-full transition-all"
+        className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-full transition-all cursor-pointer"
+        aria-label="Notifikasi Admin"
       >
         <Bell size={24} />
         {hasUnread && (
@@ -261,21 +417,35 @@ export default function NotifAdmin() {
 
       {/* Dropdown Notifikasi */}
       {isDropdownOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2">
-          <div className="bg-gray-50 border-b border-gray-100 p-4 flex justify-between items-center">
+        <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2">
+          <div className="bg-gray-50 border-b border-gray-100 p-4 flex justify-between items-center gap-2">
             <h3 className="font-bold text-gray-800">Notifikasi</h3>
-            {hasUnread && (
+            <div className="flex items-center gap-2.5">
               <button
-                onClick={() =>
-                  setNotifications((prev) =>
-                    prev.map((n) => ({ ...n, isRead: true })),
-                  )
-                }
-                className="text-xs text-[#630ed4] hover:underline"
+                type="button"
+                onClick={() => {
+                  unlockAudio();
+                  playSound();
+                }}
+                className="text-[11px] font-semibold text-blue-600 hover:underline flex items-center gap-1 cursor-pointer"
+                title="Tes bunyi notifikasi pesanan masuk"
               >
-                Tandai semua dibaca
+                <Volume2 size={13} />
+                Tes Suara
               </button>
-            )}
+              {hasUnread && (
+                <button
+                  onClick={() =>
+                    setNotifications((prev) =>
+                      prev.map((n) => ({ ...n, isRead: true })),
+                    )
+                  }
+                  className="text-xs text-[#630ed4] hover:underline cursor-pointer"
+                >
+                  Tandai dibaca
+                </button>
+              )}
+            </div>
           </div>
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
@@ -322,7 +492,7 @@ export default function NotifAdmin() {
                         {notif.message}
                       </p>
                       <p className="text-[10px] text-gray-400 mt-1">
-                        {notif.time.toLocaleTimeString("id-ID", {
+                        {new Date(notif.time).toLocaleTimeString("id-ID", {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
@@ -357,7 +527,7 @@ export default function NotifAdmin() {
                 </span>
               </p>
               <p className="text-xs font-bold text-[#630ed4] mt-1">
-                Rp {pesananBaru?.total_harga?.toLocaleString("id-ID")}
+                Rp {Number(pesananBaru?.total_harga || 0).toLocaleString("id-ID")}
               </p>
             </div>
             <button

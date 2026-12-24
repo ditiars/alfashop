@@ -941,7 +941,7 @@ export default function ManajemenDiskonPage() {
                 <span className="font-bold text-amber-500 block mb-0.5">
                   ⭐ 2. Voucher Loyalitas (Pribadi):
                 </span>
-                <strong>Tidak semua pelanggan dapat voucher.</strong> Hanya pelanggan setia yang sering belanja &amp; mengumpulkan Poin (Rp 10.000 = 1 Poin) yang bisa menukarkan poinnya menjadi voucher eksklusif.
+                <strong>Tidak semua pelanggan dapat voucher.</strong> Pelanggan setia yang belanja di website minimal Rp 25.000 akan mendapat 10 Poin (1 Poin = Rp 20 saat belanja min. Rp 50.000, atau bisa ditukar menjadi voucher eksklusif).
               </div>
             </div>
           </div>

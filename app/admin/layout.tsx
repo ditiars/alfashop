@@ -136,6 +136,9 @@ export default function AdminLayout({
     const newMuted = !isAudioMuted;
     setIsAudioMuted(newMuted);
     localStorage.setItem("admin_audio_muted", String(newMuted));
+    if (!newMuted) {
+      window.dispatchEvent(new Event("admin_audio_test"));
+    }
   };
 
   const handleQuickToggleStore = async () => {

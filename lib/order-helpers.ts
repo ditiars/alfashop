@@ -26,6 +26,8 @@ export async function syncProductStockFromVariations(produkId: number) {
 export async function restoreOrderResourcesOnCancel(
   pesananId: number,
   kodeVoucher?: string | null,
+  userId?: number | null,
+  poinDigunakan?: number | null,
 ) {
   const items: any = await query(
     "SELECT produk_id, jumlah, variasi_id, promo_kupon_id FROM detail_pesanan WHERE pesanan_id = ?",
@@ -87,6 +89,32 @@ export async function restoreOrderResourcesOnCancel(
       await query(
         "UPDATE kupon SET digunakan = GREATEST(0, digunakan - 1) WHERE UPPER(TRIM(kode_kupon)) = UPPER(TRIM(?))",
         [kodeVoucher],
+      );
+    }
+  }
+
+  // Kembalikan poin yang ditukarkan langsung saat checkout jika pesanan dibatalkan
+  const refundPoin = Number(poinDigunakan || 0);
+  if (refundPoin > 0 && userId) {
+    const uRows: any = await query(
+      "SELECT id, poin FROM users WHERE id = ? LIMIT 1",
+      [userId],
+    );
+    if (uRows.length > 0) {
+      const saldoBaru = Number(uRows[0].poin || 0) + refundPoin;
+      await query("UPDATE users SET poin = ? WHERE id = ?", [
+        saldoBaru,
+        userId,
+      ]);
+      await query(
+        "INSERT INTO riwayat_poin (user_id, pesanan_id, tipe, jumlah_poin, saldo_akhir, keterangan) VALUES (?, ?, 'masuk', ?, ?, ?)",
+        [
+          userId,
+          pesananId,
+          refundPoin,
+          saldoBaru,
+          `Pengembalian poin dari pembatalan pesanan #ORD-${pesananId.toString().padStart(4, "0")}`,
+        ],
       );
     }
   }

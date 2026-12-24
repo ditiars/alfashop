@@ -1,4 +1,4 @@
-import { query } from "@/lib/mysql";
+import { pool } from "@/lib/mysql";
 
 let schemaReadyPromise: Promise<void> | null = null;
 
@@ -14,6 +14,8 @@ async function runMigrations(): Promise<void> {
     "ALTER TABLE pesanan ADD COLUMN metode_pembayaran VARCHAR(30) DEFAULT 'qris'",
     "ALTER TABLE pesanan ADD COLUMN catatan TEXT NULL",
     "ALTER TABLE pesanan ADD COLUMN poin_didapat INT(11) DEFAULT 0",
+    "ALTER TABLE pesanan ADD COLUMN poin_digunakan INT(11) DEFAULT 0",
+    "ALTER TABLE pesanan ADD COLUMN potongan_poin INT(11) DEFAULT 0",
     // Detail pesanan: simpan variasi & promo kupon untuk keperluan nota & rollback stok/kuota saat batal
     "ALTER TABLE detail_pesanan ADD COLUMN variasi_id INT(11) NULL",
     "ALTER TABLE detail_pesanan ADD COLUMN nama_variasi VARCHAR(100) NULL",
@@ -24,7 +26,7 @@ async function runMigrations(): Promise<void> {
 
   for (const sql of statements) {
     try {
-      await query(sql);
+      await pool.query(sql);
     } catch {
       // Abaikan jika kolom sudah ada (ER_DUP_FIELDNAME)
     }
@@ -40,4 +42,3 @@ export async function ensureSchema(): Promise<void> {
   }
   return schemaReadyPromise;
 }
-

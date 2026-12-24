@@ -39,7 +39,7 @@ function hitungTier(totalPoinDiperoleh: number) {
       nextTier: "Gold Member",
       poinMenujuNext: 500 - totalPoinDiperoleh,
       progress: Math.floor(((totalPoinDiperoleh - 100) / 400) * 100),
-      keuntungan: "Bisa tukar voucher belanja Rp 10.000",
+      keuntungan: "Tukar 1 Poin = Rp 20 & reward belanja Rp 10.000",
     };
   } else {
     return {
@@ -51,7 +51,7 @@ function hitungTier(totalPoinDiperoleh: number) {
       nextTier: "Silver Member",
       poinMenujuNext: 100 - totalPoinDiperoleh,
       progress: Math.floor((totalPoinDiperoleh / 100) * 100),
-      keuntungan: "Kumpulkan 1 Poin setiap belanja kelipatan Rp 10.000",
+      keuntungan: "Belanja di website min. Rp 25.000 dapat 10 Poin (1 Poin = Rp 20)",
     };
   }
 }

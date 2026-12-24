@@ -6,6 +6,10 @@ import {
   syncProductStockFromVariations,
   sendWhatsAppMessage,
 } from "@/lib/order-helpers";
+import {
+  calculateEarnedPoints,
+  calculatePointDiscount,
+} from "@/lib/points";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +52,7 @@ export async function POST(request: Request) {
       ongkir,
       items,
       kode_voucher,
+      poin_digunakan = 0,
       latitude,
       longitude,
       catatan = "",
@@ -83,7 +88,7 @@ export async function POST(request: Request) {
         : "Alamat Terdaftar");
 
     const userDb: any = await query(
-      "SELECT whatsapp FROM users WHERE id = ? LIMIT 1",
+      "SELECT whatsapp, poin FROM users WHERE id = ? LIMIT 1",
       [userId],
     );
     if (userDb.length === 0) {
@@ -380,6 +385,25 @@ export async function POST(request: Request) {
       }
     }
 
+    // 2c. Validasi penukaran poin langsung di checkout (Min. subtotal Rp 50.000, kelipatan 10 poin = Rp 1.000)
+    const saldoPoinUser = Number(userDb[0].poin || 0);
+    const {
+      pointsUsed: poinDigunakanFinal,
+      discountRupiah: potonganPoinFinal,
+      error: pointError,
+    } = calculatePointDiscount(
+      Number(poin_digunakan || 0),
+      saldoPoinUser,
+      Math.max(0, subtotalAktual - potonganFinal),
+      subtotalAktual,
+    );
+    if (pointError) {
+      return NextResponse.json(
+        { success: false, message: pointError },
+        { status: 400 },
+      );
+    }
+
     // Validasi Minimum Belanja Kurir Toko
     if (metode_pengiriman === "antar" && subtotalAktual < minBelanjaKurir) {
       return NextResponse.json(
@@ -391,21 +415,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Hitung total akhir
+    // 3. Hitung total akhir & estimasi poin dari subtotal barang website
     const ongkirFinal =
       metode_pengiriman === "ambil"
         ? 0
         : ongkirToko >= 0
           ? ongkirToko
           : Number(ongkir || 0);
-    const totalHargaAktual = Math.max(0, subtotalAktual + ongkirFinal - potonganFinal);
-    const estimasiPoin = Math.floor(totalHargaAktual / 10000);
+    const totalHargaAktual = Math.max(
+      0,
+      subtotalAktual + ongkirFinal - potonganFinal - potonganPoinFinal,
+    );
+    const estimasiPoin = calculateEarnedPoints(subtotalAktual);
 
     // 4. Simpan pesanan ke MySQL lengkap dengan metadata pengiriman & pembayaran
     const pesananResult: any = await query(
       `INSERT INTO pesanan 
-        (user_id, nama_pelanggan, whatsapp, alamat, subtotal_produk, ongkir, total_harga, kode_voucher, potongan_harga, status, metode_pengiriman, metode_pembayaran, catatan, poin_didapat, latitude, longitude) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (user_id, nama_pelanggan, whatsapp, alamat, subtotal_produk, ongkir, total_harga, kode_voucher, potongan_harga, poin_digunakan, potongan_poin, status, metode_pengiriman, metode_pembayaran, catatan, poin_didapat, latitude, longitude) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         userId,
         fullName,
@@ -416,6 +443,8 @@ export async function POST(request: Request) {
         totalHargaAktual,
         kodeVoucherFinal,
         potonganFinal,
+        poinDigunakanFinal,
+        potonganPoinFinal,
         "Menunggu",
         metode_pengiriman,
         metode_pembayaran,
@@ -514,7 +543,7 @@ export async function POST(request: Request) {
       }
     }
 
-    // 6. Update status pemakaian voucher
+    // 6. Update status pemakaian voucher & poin langsung
     if (kodeVoucherFinal) {
       if (isLoyaltyVoucher) {
         await query(
@@ -529,10 +558,32 @@ export async function POST(request: Request) {
       }
     }
 
+    if (poinDigunakanFinal > 0) {
+      const sisaPoinUser = Math.max(0, saldoPoinUser - poinDigunakanFinal);
+      await query("UPDATE users SET poin = ? WHERE id = ?", [
+        sisaPoinUser,
+        userId,
+      ]);
+      await query(
+        "INSERT INTO riwayat_poin (user_id, pesanan_id, tipe, jumlah_poin, saldo_akhir, keterangan) VALUES (?, ?, 'keluar', ?, ?, ?)",
+        [
+          userId,
+          pesanan_id,
+          poinDigunakanFinal,
+          sisaPoinUser,
+          `Tukar langsung ${poinDigunakanFinal} Poin pada pesanan #ORD-${pesanan_id.toString().padStart(4, "0")} (Hemat Rp ${potonganPoinFinal.toLocaleString("id-ID")})`,
+        ],
+      );
+    }
+
     // 7. Kirim notifikasi WA ke pelanggan
     const diskonInfo =
       potonganFinal > 0
         ? `\n🏷️ Voucher: *${kodeVoucherFinal}* (Hemat Rp ${potonganFinal.toLocaleString("id-ID")})`
+        : "";
+    const poinInfo =
+      potonganPoinFinal > 0
+        ? `\n⭐ Potongan Poin (${poinDigunakanFinal} Poin): *-Rp ${potonganPoinFinal.toLocaleString("id-ID")}*`
         : "";
     const metodeLabel =
       metode_pembayaran === "transfer"
@@ -541,7 +592,7 @@ export async function POST(request: Request) {
           ? "Bayar Tunai / COD"
           : "QRIS Instant";
 
-    const pesanWA = `Halo *${fullName}*! 👋\n\nTerima kasih sudah memesan di *${namaToko}*.\n\n*Detail Pesanan Anda:*\n🆔 Nomor Order: *#ORD-${pesanan_id.toString().padStart(4, "0")}*\n🛒 Subtotal: Rp ${subtotalAktual.toLocaleString("id-ID")}\n🚚 Ongkir: Rp ${ongkirFinal.toLocaleString("id-ID")}${diskonInfo}\n💳 Total Bayar: *Rp ${totalHargaAktual.toLocaleString("id-ID")}* (${metodeLabel})\n📍 Alamat: ${address}\n\nPesanan Anda berstatus *Menunggu*. Admin kami akan segera memprosesnya.`;
+    const pesanWA = `Halo *${fullName}*! 👋\n\nTerima kasih sudah memesan di *${namaToko}*.\n\n*Detail Pesanan Anda:*\n🆔 Nomor Order: *#ORD-${pesanan_id.toString().padStart(4, "0")}*\n🛒 Subtotal: Rp ${subtotalAktual.toLocaleString("id-ID")}\n🚚 Ongkir: Rp ${ongkirFinal.toLocaleString("id-ID")}${diskonInfo}${poinInfo}\n💳 Total Bayar: *Rp ${totalHargaAktual.toLocaleString("id-ID")}* (${metodeLabel})\n📍 Alamat: ${address}\n\nPesanan Anda berstatus *Menunggu*. Admin kami akan segera memprosesnya.`;
 
     await sendWhatsAppMessage(whatsapp, pesanWA);
 

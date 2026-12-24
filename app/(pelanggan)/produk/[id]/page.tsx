@@ -147,7 +147,7 @@ export default function DetailProdukPage() {
   const strikePrice = isGrosirActive ? baseHarga : hargaAsliDisplay;
   const totalBiaya = hargaSatuan * qty;
   const totalHemat = isGrosirActive ? (baseHarga - hargaGrosir) * qty : 0;
-  const estimasiPoin = Math.floor(totalBiaya / 10000);
+  const estimasiPoin = totalBiaya >= 25000 ? 10 : 0;
 
   const handleAddToCart = (langsungBeli = false) => {
     if (!isTokoBuka) {
@@ -464,7 +464,9 @@ export default function DetailProdukPage() {
               >
                 stars
               </span>
-              Dapatkan +{estimasiPoin} AlfaPoin untuk pembelian ini
+              {estimasiPoin > 0
+                ? "Dapatkan +10 AlfaPoin untuk pembelian ini"
+                : "Belanja min. Rp 25.000 di checkout untuk dapat +10 AlfaPoin"}
             </div>
           </div>
 

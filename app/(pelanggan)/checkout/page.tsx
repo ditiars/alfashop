@@ -2,6 +2,15 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import {
+  calculateEarnedPoints,
+  calculatePointDiscount,
+  POINTS_EARN_MIN_SUBTOTAL,
+  POINTS_EARN_AMOUNT,
+  POINTS_REDEEM_MIN_SUBTOTAL,
+  POINTS_REDEEM_UNIT,
+  POINTS_REDEEM_VALUE_PER_UNIT,
+} from "@/lib/points";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -23,6 +32,8 @@ export default function CheckoutPage() {
   } | null>(null);
   const [userVouchers, setUserVouchers] = useState<any[]>([]);
   const [publicVouchers, setPublicVouchers] = useState<any[]>([]);
+  const [userPoinBalance, setUserPoinBalance] = useState(0);
+  const [poinDipakai, setPoinDipakai] = useState(0);
   const [isVoucherModalOpen, setIsVoucherModalOpen] = useState(false);
   const [isTokoBuka, setIsTokoBuka] = useState(true);
   const [minBelanjaKurir, setMinBelanjaKurir] = useState(150000);
@@ -107,10 +118,13 @@ export default function CheckoutPage() {
       })
       .catch(() => {});
 
-    // Tarik daftar voucher loyalitas & promo toko aktif
+    // Tarik daftar voucher loyalitas & saldo poin
     fetch(`/api/poin?userId=${userId}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        if (data?.user?.poin !== undefined) {
+          setUserPoinBalance(Number(data.user.poin || 0));
+        }
         if (data?.voucher_saya) {
           const aktif = data.voucher_saya.filter(
             (v: any) => !v.sudah_dipakai && !v.isExpired,
@@ -243,8 +257,27 @@ export default function CheckoutPage() {
   }, [canUseKurir, deliveryMode]);
 
   const ongkosKirim = deliveryMode === "antar" && canUseKurir ? ongkirDB : 0;
-  const totalBiaya = Math.max(0, subtotal + ongkosKirim - potonganVoucher);
-  const estimasiPoin = Math.floor(totalBiaya / 10000);
+  const pointCalc = calculatePointDiscount(
+    poinDipakai,
+    userPoinBalance,
+    Math.max(0, subtotal - potonganVoucher),
+    subtotal,
+  );
+  const poinDigunakanFinal = pointCalc.pointsUsed;
+  const potonganPoin = pointCalc.discountRupiah;
+  const totalBiaya = Math.max(
+    0,
+    subtotal + ongkosKirim - potonganVoucher - potonganPoin,
+  );
+  const estimasiPoin = calculateEarnedPoints(subtotal);
+
+  useEffect(() => {
+    if (subtotal < POINTS_REDEEM_MIN_SUBTOTAL && poinDipakai > 0) {
+      setPoinDipakai(0);
+    } else if (poinDigunakanFinal !== poinDipakai) {
+      setPoinDipakai(poinDigunakanFinal);
+    }
+  }, [subtotal, poinDipakai, poinDigunakanFinal]);
 
   const updateQuantity = (index: number, newQty: number) => {
     if (newQty <= 0) {
@@ -400,6 +433,7 @@ export default function CheckoutPage() {
         ongkir: ongkosKirim,
         kode_voucher: kodeVoucher || null,
         diskon_voucher: potonganVoucher,
+        poin_digunakan: poinDigunakanFinal,
         total: totalBiaya,
         poin_didapat: estimasiPoin,
       };
@@ -858,6 +892,130 @@ export default function CheckoutPage() {
             )}
           </section>
 
+          {/* 4b. Tukar AlfaPoin Langsung di Checkout */}
+          <section className="bg-surface-container-lowest rounded-2xl p-4 sm:p-5 shadow-sm border border-surface-container-high/60 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className="material-symbols-outlined text-tertiary text-[20px]"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  stars
+                </span>
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-on-surface leading-tight">
+                    Gunakan AlfaPoin
+                  </h3>
+                  <p className="text-[11px] text-on-surface-variant">
+                    {POINTS_REDEEM_UNIT} Poin = Rp {POINTS_REDEEM_VALUE_PER_UNIT.toLocaleString("id-ID")} (Min. subtotal Rp {POINTS_REDEEM_MIN_SUBTOTAL.toLocaleString("id-ID")})
+                  </p>
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-tertiary-fixed/40 text-tertiary text-xs font-extrabold shrink-0">
+                Saldo: {userPoinBalance.toLocaleString("id-ID")} Poin
+              </span>
+            </div>
+
+            {subtotal < POINTS_REDEEM_MIN_SUBTOTAL ? (
+              <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container-high text-xs text-on-surface-variant">
+                Tambah belanja{" "}
+                <strong className="text-on-surface">
+                  Rp {(POINTS_REDEEM_MIN_SUBTOTAL - subtotal).toLocaleString("id-ID")}
+                </strong>{" "}
+                lagi untuk bisa memakai AlfaPoin sebagai potongan langsung.
+              </div>
+            ) : userPoinBalance < POINTS_REDEEM_UNIT ? (
+              <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container-high text-xs text-on-surface-variant">
+                Saldo poin Anda saat ini masih 0 poin.
+              </div>
+            ) : (
+              (() => {
+                const maxPoinUsable =
+                  Math.min(
+                    Math.floor(userPoinBalance / POINTS_REDEEM_UNIT),
+                    Math.floor(
+                      Math.max(0, subtotal - potonganVoucher) /
+                        POINTS_REDEEM_VALUE_PER_UNIT,
+                    ),
+                  ) * POINTS_REDEEM_UNIT;
+
+                return (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-surface-container-low border border-surface-container-high">
+                      <div>
+                        <div className="text-xs font-bold text-on-surface">
+                          Poin Dipakai: {poinDigunakanFinal} Poin
+                        </div>
+                        <div className="text-[11px] font-bold text-secondary">
+                          Potongan: - Rp {potonganPoin.toLocaleString("id-ID")}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPoinDipakai((prev) => Math.max(0, prev - 10))
+                          }
+                          disabled={poinDigunakanFinal <= 0}
+                          className="px-2 h-8 rounded-lg bg-surface-container-lowest border border-surface-container-high text-[11px] font-bold text-on-surface disabled:opacity-40"
+                        >
+                          -10
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPoinDipakai((prev) => Math.max(0, prev - 1))
+                          }
+                          disabled={poinDigunakanFinal <= 0}
+                          className="w-8 h-8 rounded-lg bg-surface-container-lowest border border-surface-container-high font-bold text-on-surface disabled:opacity-40"
+                        >
+                          -
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPoinDipakai((prev) =>
+                              Math.min(maxPoinUsable, prev + 1),
+                            )
+                          }
+                          disabled={poinDigunakanFinal >= maxPoinUsable}
+                          className="w-8 h-8 rounded-lg bg-surface-container-lowest border border-surface-container-high font-bold text-on-surface disabled:opacity-40"
+                        >
+                          +
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPoinDipakai((prev) =>
+                              Math.min(maxPoinUsable, prev + 10),
+                            )
+                          }
+                          disabled={poinDigunakanFinal >= maxPoinUsable}
+                          className="px-2 h-8 rounded-lg bg-surface-container-lowest border border-surface-container-high text-[11px] font-bold text-on-surface disabled:opacity-40"
+                        >
+                          +10
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPoinDipakai(
+                              poinDigunakanFinal === maxPoinUsable ? 0 : maxPoinUsable,
+                            )
+                          }
+                          className="px-2.5 h-8 rounded-lg bg-primary-container text-on-primary text-[11px] font-bold active:scale-95"
+                        >
+                          {poinDigunakanFinal === maxPoinUsable && maxPoinUsable > 0
+                            ? "Reset"
+                            : "Pakai Maks"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()
+            )}
+          </section>
+
           {/* 5. Metode Pembayaran */}
           <section className="bg-surface-container-lowest rounded-2xl p-4 sm:p-5 shadow-sm border border-surface-container-high/60 flex flex-col gap-3">
             <h3 className="text-base sm:text-lg font-bold text-on-surface">
@@ -1004,6 +1162,12 @@ export default function CheckoutPage() {
                 <span>- Rp {potonganVoucher.toLocaleString("id-ID")}</span>
               </div>
             )}
+            {potonganPoin > 0 && (
+              <div className="flex justify-between text-xs sm:text-sm text-tertiary font-bold">
+                <span>Potongan Poin ({poinDigunakanFinal} Poin)</span>
+                <span>- Rp {potonganPoin.toLocaleString("id-ID")}</span>
+              </div>
+            )}
             <div className="pt-2 mt-1 border-t border-surface-container-high flex justify-between items-baseline">
               <span className="text-sm sm:text-base font-bold text-on-surface">
                 Total Tagihan
@@ -1022,7 +1186,9 @@ export default function CheckoutPage() {
                 stars
               </span>
               <span>
-                Kamu akan mendapatkan +{estimasiPoin} AlfaPoin setelah pesanan selesai!
+                {estimasiPoin > 0
+                  ? `Kamu akan mendapatkan +${POINTS_EARN_AMOUNT} AlfaPoin setelah pesanan selesai!`
+                  : `Tambah belanja Rp ${Math.max(0, POINTS_EARN_MIN_SUBTOTAL - subtotal).toLocaleString("id-ID")} lagi (min. Rp ${POINTS_EARN_MIN_SUBTOTAL.toLocaleString("id-ID")}) untuk dapat +${POINTS_EARN_AMOUNT} AlfaPoin!`}
               </span>
             </div>
 

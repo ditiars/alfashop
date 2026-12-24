@@ -78,6 +78,13 @@ export async function GET(
           ? "kasir"
           : "antar");
 
+    const defaultPoin =
+      metodePengiriman === "kasir"
+        ? 0
+        : subtotal >= 25000
+          ? 10
+          : 0;
+
     return NextResponse.json({
       ...order,
       nama: order.nama_pelanggan,
@@ -85,12 +92,14 @@ export async function GET(
       ongkir,
       diskon_voucher: potonganHarga,
       potongan_harga: potonganHarga,
+      poin_digunakan: Number(order.poin_digunakan || 0),
+      potongan_poin: Number(order.potongan_poin || 0),
       metode_pengiriman: metodePengiriman,
       metode_pembayaran: order.metode_pembayaran || "qris",
       poin_didapat:
-        Number(order.poin_didapat || 0) > 0
+        order.poin_didapat !== undefined && order.poin_didapat !== null
           ? Number(order.poin_didapat)
-          : Math.floor(Number(order.total_harga || 0) / 10000),
+          : defaultPoin,
       store: {
         nama_toko: store.nama_toko || "AlfaShop",
         alamat_toko:
