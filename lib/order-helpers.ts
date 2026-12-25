@@ -124,8 +124,14 @@ export async function restoreOrderResourcesOnCancel(
  * Mengirim notifikasi WhatsApp melalui Fonnte secara aman (non-blocking error).
  */
 export async function sendWhatsAppMessage(target: string, message: string) {
-  const cleanTarget = String(target || "").replace(/\D/g, "");
+  let cleanTarget = String(target || "").replace(/\D/g, "");
   if (cleanTarget.length < 8) return;
+
+  if (cleanTarget.startsWith("0")) {
+    cleanTarget = "62" + cleanTarget.slice(1);
+  } else if (!cleanTarget.startsWith("62")) {
+    cleanTarget = "62" + cleanTarget;
+  }
 
   try {
     const formData = new FormData();
@@ -134,13 +140,21 @@ export async function sendWhatsAppMessage(target: string, message: string) {
     formData.append("countryCode", "62");
     formData.append("delay", "2");
 
-    await fetch("https://api.fonnte.com/send", {
+    const res = await fetch("https://api.fonnte.com/send", {
       method: "POST",
       headers: {
         Authorization: process.env.FONNTE_TOKEN || "kPHFcZPkCqYqkF93hW1n",
       },
       body: formData,
     });
+
+    const data: any = await res.json().catch(() => null);
+    if (!res.ok || data?.status === false) {
+      console.error(
+        "🔥 Fonnte gagal kirim WA:",
+        data?.reason || data?.detail || res.statusText,
+      );
+    }
   } catch (err) {
     console.error("🔥 Error Kirim WA Fonnte:", err);
   }

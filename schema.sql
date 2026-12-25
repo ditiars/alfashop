@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `pengaturan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `pengaturan` (`id`, `is_open`, `updated_at`, `ongkir_standar`, `nomor_wa_admin`, `teks_running_text`, `ongkir`, `no_rekening`, `nama_bank`, `whatsapp_admin`, `nama_toko`, `alamat_toko`, `min_belanja_kurir`) VALUES
-(1, 1, '2026-12-09 02:17:44', 0, NULL, NULL, 2000, '000701032077530', 'BRI', '87728450708', 'AlfaShop', 'Jalan pasewaran, Krajan, Watukebo, wongsorejo, Banyuwangi', 150000);
+(1, 1, '2026-12-09 02:17:44', 0, '82326825402', NULL, 2000, '000701032077530', 'BRI', '82326825402', 'AlfaShop', 'Jalan pasewaran, Krajan, Watukebo, wongsorejo, Banyuwangi', 150000);
 
 -- 5. Table structure for table `pesanan`
 CREATE TABLE IF NOT EXISTS `pesanan` (
